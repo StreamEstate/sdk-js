@@ -107,7 +107,7 @@ export interface paths {
         put?: never;
         /**
          * Create alert
-         * @description Create a new alert. The criteria tree combines and/or groups with sets of property filters. A rule that the alert's destination cannot carry, such as MERGED on an email destination, returns 422.
+         * @description Create a new alert. The criteria tree combines and/or groups with sets of property filters. A rule that the alert's destination cannot carry, such as MERGED on an email destination, returns 422. You can hold at most 5,000 alerts, enabled or disabled: once you hold that many, creating another returns 422 until you hold fewer.
          */
         post: operations["createAlert"];
         delete?: never;
@@ -273,13 +273,15 @@ export interface paths {
         };
         /**
          * List favorite properties
-         * @description List favorite properties
+         * @deprecated
+         * @description The properties you saved as favorites. Deprecated: use the watchlist (/watchlist) instead.
          */
         get: operations["listFavoriteProperties"];
         put?: never;
         /**
          * Create a favorite property
-         * @description Create a favorite property
+         * @deprecated
+         * @description Saves a property as a favorite. Deprecated: use the watchlist (/watchlist) instead.
          */
         post: operations["createFavoriteProperty"];
         delete?: never;
@@ -300,7 +302,8 @@ export interface paths {
         post?: never;
         /**
          * Delete a favorite property
-         * @description Delete a favorite property
+         * @deprecated
+         * @description Removes a property from your favorites. Deprecated: use the watchlist (/watchlist) instead.
          */
         delete: operations["deleteFavoriteProperty"];
         options?: never;
@@ -643,7 +646,7 @@ export interface paths {
         put?: never;
         /**
          * Watch a property
-         * @description Adds a property to your watchlist. Without notificationConfig the watch only keeps the property in your list and is free; with it, each notification costs a credit, as an alert's does. Nothing is sent about the property's past: notifications start from the property as it is now. An unknown property returns 404; one you already watch under the same alert, or under none, returns 409 with the id of that watch; NEW_MATCH at PROPERTY scope returns 422.
+         * @description Adds a property to your watchlist. Without notificationConfig the watch only keeps the property in your list and is free; with it, each notification costs what an alert notification costs. Nothing is sent about the property's past: notifications start from the property as it is now. An unknown property returns 404; one you already watch under the same alert, or under none, returns 409 with the id of that watch; NEW_MATCH at PROPERTY scope returns 422. Your watchlist holds at most 10,000 watches: once it is full, adding any property, even one you already watch, returns 422 until you remove one.
          */
         post: operations["createWatch"];
         delete?: never;
@@ -2810,6 +2813,7 @@ export interface components {
                 readonly updatedAt?: string | null;
             };
         };
+        /** @deprecated */
         FavoriteProperty: {
             /**
              * Format: uuid
@@ -8822,7 +8826,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description An error occurred */
+            /** @description The request cannot be applied. Among other causes: a rule the destination cannot carry, no destination to deliver to, or you already hold 5,000 alerts, the most you can hold. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -10284,7 +10288,7 @@ export interface operations {
             /** @description Search results matching the criteria */
             200: {
                 headers: {
-                    /** @description Credits this call cost. A search that matches nothing costs nothing and reports 0. Sent only when your plan charges credits per call. */
+                    /** @description Credits this call was charged. A search that matches nothing costs nothing and reports 0. Sent only when your plan charges credits per call, and for a charge above 0 only once it is recorded; your credit balance is authoritative. */
                     "X-Credits-Charged"?: string;
                     [name: string]: unknown;
                 };
@@ -10353,7 +10357,7 @@ export interface operations {
             /** @description The property */
             200: {
                 headers: {
-                    /** @description Credits this call cost. A flat price per property read. Sent only when your plan charges credits per call. */
+                    /** @description Credits this call was charged. A flat price per property read. Sent only when your plan charges credits per call, and for a charge above 0 only once it is recorded; your credit balance is authoritative. */
                     "X-Credits-Charged"?: string;
                     [name: string]: unknown;
                 };
@@ -10410,7 +10414,7 @@ export interface operations {
             /** @description The property published at the URL */
             200: {
                 headers: {
-                    /** @description Credits this call cost. A URL we do not know answers 404 and costs nothing. Sent only when your plan charges credits per call. */
+                    /** @description Credits this call was charged. A URL we do not know answers 404 and costs nothing. Sent only when your plan charges credits per call, and for a charge above 0 only once it is recorded; your credit balance is authoritative. */
                     "X-Credits-Charged"?: string;
                     [name: string]: unknown;
                 };
@@ -11154,7 +11158,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description An error occurred */
+            /** @description The request cannot be applied. Among other causes: NEW_MATCH at PROPERTY scope, or your watchlist already holds 10,000 watches, the most it can hold. */
             422: {
                 headers: {
                     [name: string]: unknown;
