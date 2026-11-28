@@ -640,13 +640,13 @@ export interface paths {
         };
         /**
          * List your watchlist
-         * @description Your watches, newest first. Each carries the watched property's id, not the property itself: read the properties through the property endpoints.
+         * @description Returns your watches, newest first. Each watch gives the id of its property; read the property through the property endpoints.
          */
         get: operations["listWatchlist"];
         put?: never;
         /**
          * Watch a property
-         * @description Adds a property to your watchlist. Without notificationConfig the watch only keeps the property in your list and is free; with it, each notification costs what an alert notification costs. Nothing is sent about the property's past: notifications start from the property as it is now. An unknown property returns 404; one you already watch under the same alert, or under none, returns 409 with the id of that watch; NEW_MATCH at PROPERTY scope returns 422. Your watchlist holds at most 10,000 watches: once it is full, adding any property, even one you already watch, returns 422 until you remove one.
+         * @description Adds a property to your watchlist, which holds at most 10,000 watches. Without notificationConfig the watch is free and sends nothing; with it, each notification costs the same as an alert notification.
          */
         post: operations["createWatch"];
         delete?: never;
@@ -669,7 +669,7 @@ export interface paths {
         get: operations["getWatch"];
         /**
          * Update a watch
-         * @description Changes the alert a watch is filed under, its notification configuration, its destination or whether it is enabled. Only the fields present in the body change; the property never does. Moving a watch where you already watch the property merges it into the watch already there, which is returned: that watch keeps its notification rules and takes the moved watch's rules for the event types it has none for and its destination can deliver; one with no rules takes the rules, destination and enabled value of a moved watch that has rules. Otherwise the watch already there keeps its own destination and enabled value, and those sent with the move are not applied to it. The watch returned keeps the prices it measures changes from, unless it takes a rule at a level, property or listing, it had none at, which restarts them from the current prices; the moved watch's are discarded. It returns 409 when both watches have rules and differ in whether they are enabled or in their destination.
+         * @description Updates the fields you send; the property never changes. If you move the watch with alertId to where you already watch the property, the two watches merge into the watch already there.
          */
         put: operations["updateWatch"];
         post?: never;
@@ -692,7 +692,7 @@ export interface paths {
         };
         /**
          * List the events of a watch
-         * @description The events a watch of your watchlist was told, newest first: one per change of the watched property that one of its notification rules admitted.
+         * @description Returns the events of a watch, newest first. Each event is one change of the watched property that a rule of the watch accepted.
          */
         get: operations["listWatchEvents"];
         put?: never;
@@ -712,7 +712,7 @@ export interface paths {
         };
         /**
          * Get an event of a watch
-         * @description One notification-producing event of a watch of your watchlist.
+         * @description Returns one event of a watch of your watchlist.
          */
         get: operations["getWatchEvent"];
         put?: never;
@@ -2256,7 +2256,7 @@ export interface components {
              * @example DISPLAYED_PRICE
              * @enum {string|null}
              */
-            attribute?: "DISPLAYED_PRICE" | "DISPLAYED_AREA" | "DESCRIPTION" | "TITLE" | "FEATURES" | "ROOMS" | "BEDROOMS" | "ADDRESS" | "GEO_POINT" | "CITY" | "DISTRICT" | "NEIGHBORHOOD" | "LOCATION_ACCURACY" | "PICTURES" | "MARKET_PRESENCE" | null;
+            attribute?: "DISPLAYED_PRICE" | "DISPLAYED_AREA" | "DESCRIPTION" | "TITLE" | "FEATURES" | "ROOMS" | "BEDROOMS" | "ADDRESS" | "GEO_POINT" | "CITY" | "DISTRICT" | "NEIGHBORHOOD" | "LOCATION_ACCURACY" | "PICTURES" | "MARKET_PRESENCE" | "LINK" | null;
             /**
              * @description When the change occurred (ISO 8601).
              * @default
@@ -5674,14 +5674,14 @@ export interface components {
              */
             readonly alertId?: string | null;
             /**
-             * @description Whether the watched property has left the market. The watch stays, and tells you of its return if you asked to be.
+             * @description Whether the watched property has left the market. The watch stays, and a rule can notify you when the property returns.
              * @default false
              * @example false
              * @example false
              */
             readonly expired: boolean;
             /**
-             * @description Whether the watch notifies. When a property you also watch is merged into this watch's property, a disabled watch with notification rules stays disabled and silent, including the rules it takes, until you enable it.
+             * @description Whether the watch notifies. Enabling it again starts from the property as it is then.
              * @default true
              * @example true
              * @example true
@@ -5734,7 +5734,7 @@ export interface components {
         "Watch.WatchCreateInput": {
             /**
              * Format: uuid
-             * @description Id of the property to watch. An id that a merge retired is accepted and the watch is made on the property it was merged into.
+             * @description Id of the property to watch. An id retired by a merge is accepted; the watch then follows the property it merged into.
              * @example 0198f5c4-3b0a-7c1e-9d2f-4a5b6c7d8e9f
              * @example 0198f5c4-3b0a-7c1e-9d2f-4a5b6c7d8e9f
              */
@@ -5752,7 +5752,7 @@ export interface components {
              * @example true
              */
             enabled?: boolean;
-            /** @description Notification configuration, which selects the changes of this property you are notified of. Omit it to keep the property in your watchlist without notifications. NEW_MATCH is accepted only at LISTING scope, where it means a new listing publishes the property. */
+            /** @description Notification configuration: the changes of this property that notify you. Omit it to keep the property in your watchlist without notifications. Notifications start from the property as it is now. NEW_MATCH is accepted only at LISTING scope, where a new listing publishes the property. */
             notificationConfig?: components["schemas"]["AlertNotificationConfig"] | null;
             /** @description Notification destination. Provide exactly one destination input. Omit it to use your default destination at delivery time; a watch with no notification configuration needs none. */
             notificationDestination?: components["schemas"]["NotificationDestination"] | null;
@@ -5771,7 +5771,7 @@ export interface components {
             attributes?: {
                 /**
                  * Format: uuid
-                 * @description Id of the property to watch. An id that a merge retired is accepted and the watch is made on the property it was merged into.
+                 * @description Id of the property to watch. An id retired by a merge is accepted; the watch then follows the property it merged into.
                  * @example 0198f5c4-3b0a-7c1e-9d2f-4a5b6c7d8e9f
                  * @example 0198f5c4-3b0a-7c1e-9d2f-4a5b6c7d8e9f
                  */
@@ -5789,7 +5789,7 @@ export interface components {
                  * @example true
                  */
                 enabled?: boolean;
-                /** @description Notification configuration, which selects the changes of this property you are notified of. Omit it to keep the property in your watchlist without notifications. NEW_MATCH is accepted only at LISTING scope, where it means a new listing publishes the property. */
+                /** @description Notification configuration: the changes of this property that notify you. Omit it to keep the property in your watchlist without notifications. Notifications start from the property as it is now. NEW_MATCH is accepted only at LISTING scope, where a new listing publishes the property. */
                 notificationConfig?: components["schemas"]["AlertNotificationConfig"] | null;
                 /** @description Notification destination. Provide exactly one destination input. Omit it to use your default destination at delivery time; a watch with no notification configuration needs none. */
                 notificationDestination?: components["schemas"]["NotificationDestination"] | null;
@@ -5809,7 +5809,7 @@ export interface components {
             attributes?: {
                 /**
                  * Format: uuid
-                 * @description Id of one of your alerts to file the watch under, or null to file it under none. Omit it to keep the current one. Moving a watch where you already watch this property merges the two into the one already there.
+                 * @description Id of one of your alerts to file the watch under, or null to file it under none. Omit it to keep the current one. If you already watch the property there, the two watches merge into the watch already there. That watch keeps its rules and takes the moved watch's rules for other event types.
                  * @example 0198f5c4-1a2b-7c3d-8e4f-5a6b7c8d9e0f
                  * @example 0198f5c4-1a2b-7c3d-8e4f-5a6b7c8d9e0f
                  */
@@ -5830,7 +5830,7 @@ export interface components {
         "Watch.WatchUpdateInput.partial": {
             /**
              * Format: uuid
-             * @description Id of one of your alerts to file the watch under, or null to file it under none. Omit it to keep the current one. Moving a watch where you already watch this property merges the two into the one already there.
+             * @description Id of one of your alerts to file the watch under, or null to file it under none. Omit it to keep the current one. If you already watch the property there, the two watches merge into the watch already there. That watch keeps its rules and takes the moved watch's rules for other event types.
              * @example 0198f5c4-1a2b-7c3d-8e4f-5a6b7c8d9e0f
              * @example 0198f5c4-1a2b-7c3d-8e4f-5a6b7c8d9e0f
              */
@@ -5872,14 +5872,14 @@ export interface components {
                  */
                 readonly alertId?: string | null;
                 /**
-                 * @description Whether the watched property has left the market. The watch stays, and tells you of its return if you asked to be.
+                 * @description Whether the watched property has left the market. The watch stays, and a rule can notify you when the property returns.
                  * @default false
                  * @example false
                  * @example false
                  */
                 readonly expired: boolean;
                 /**
-                 * @description Whether the watch notifies. When a property you also watch is merged into this watch's property, a disabled watch with notification rules stays disabled and silent, including the rules it takes, until you enable it.
+                 * @description Whether the watch notifies. Enabling it again starts from the property as it is then.
                  * @default true
                  * @example true
                  * @example true
@@ -5942,11 +5942,11 @@ export interface components {
                 };
             };
         };
-        /** @description An event of a watch of your watchlist: one change of the watched property that one of its notification rules admitted. Data is retained for 12 months, after which it is permanently deleted. */
+        /** @description An event of a watch: one change of the watched property that a rule of the watch accepted. Data is retained for 12 months, after which it is permanently deleted. */
         WatchEvent: {
             /**
              * Format: iri-reference
-             * @description The watch this event was told to.
+             * @description The watch of this event.
              * @example https://example.com/
              * @example https://example.com/
              */
@@ -5975,7 +5975,7 @@ export interface components {
             scope: "PROPERTY" | "LISTING";
             /**
              * Format: date-time
-             * @description Date this event was processed for delivery, null while it is still queued. A processed event has no notification when the watch is no longer active, when no delivery destination could be resolved, or when the destination cannot carry the event type.
+             * @description Date the event was processed for delivery; null while the event waits in the queue. A processed event sends nothing if the watch is inactive, has no destination, or has a destination that cannot carry the event type.
              * @example 2026-07-28T09:15:00+00:00
              * @example 2026-07-28T09:15:00+00:00
              */
@@ -6017,7 +6017,7 @@ export interface components {
             attributes?: {
                 /**
                  * Format: iri-reference
-                 * @description The watch this event was told to.
+                 * @description The watch of this event.
                  * @example https://example.com/
                  * @example https://example.com/
                  */
@@ -6039,7 +6039,7 @@ export interface components {
                 scope: "PROPERTY" | "LISTING";
                 /**
                  * Format: date-time
-                 * @description Date this event was processed for delivery, null while it is still queued. A processed event has no notification when the watch is no longer active, when no delivery destination could be resolved, or when the destination cannot carry the event type.
+                 * @description Date the event was processed for delivery; null while the event waits in the queue. A processed event sends nothing if the watch is inactive, has no destination, or has a destination that cannot carry the event type.
                  * @example 2026-07-28T09:15:00+00:00
                  * @example 2026-07-28T09:15:00+00:00
                  */
@@ -7217,7 +7217,7 @@ export interface components {
              *       "DISPLAYED_PRICE"
              *     ]
              */
-            in?: ("DISPLAYED_PRICE" | "DISPLAYED_AREA" | "DESCRIPTION" | "TITLE" | "FEATURES" | "ROOMS" | "BEDROOMS" | "ADDRESS" | "GEO_POINT" | "CITY" | "DISTRICT" | "NEIGHBORHOOD" | "LOCATION_ACCURACY" | "PICTURES" | "MARKET_PRESENCE")[];
+            in?: ("DISPLAYED_PRICE" | "DISPLAYED_AREA" | "DESCRIPTION" | "TITLE" | "FEATURES" | "ROOMS" | "BEDROOMS" | "ADDRESS" | "GEO_POINT" | "CITY" | "DISTRICT" | "NEIGHBORHOOD" | "LOCATION_ACCURACY" | "PICTURES" | "MARKET_PRESENCE" | "LINK")[];
             /**
              * @description Changed attributes the change must not be. Applies to one change at a time, so a property still matches if it also has a change on one of these attributes elsewhere.
              * @example [
@@ -7229,7 +7229,7 @@ export interface components {
              *       "DESCRIPTION"
              *     ]
              */
-            nin?: ("DISPLAYED_PRICE" | "DISPLAYED_AREA" | "DESCRIPTION" | "TITLE" | "FEATURES" | "ROOMS" | "BEDROOMS" | "ADDRESS" | "GEO_POINT" | "CITY" | "DISTRICT" | "NEIGHBORHOOD" | "LOCATION_ACCURACY" | "PICTURES" | "MARKET_PRESENCE")[];
+            nin?: ("DISPLAYED_PRICE" | "DISPLAYED_AREA" | "DESCRIPTION" | "TITLE" | "FEATURES" | "ROOMS" | "BEDROOMS" | "ADDRESS" | "GEO_POINT" | "CITY" | "DISTRICT" | "NEIGHBORHOOD" | "LOCATION_ACCURACY" | "PICTURES" | "MARKET_PRESENCE" | "LINK")[];
         };
         SignedFloatRange: {
             /**
@@ -10994,14 +10994,14 @@ export interface operations {
                                  */
                                 readonly alertId?: string | null;
                                 /**
-                                 * @description Whether the watched property has left the market. The watch stays, and tells you of its return if you asked to be.
+                                 * @description Whether the watched property has left the market. The watch stays, and a rule can notify you when the property returns.
                                  * @default false
                                  * @example false
                                  * @example false
                                  */
                                 readonly expired: boolean;
                                 /**
-                                 * @description Whether the watch notifies. When a property you also watch is merged into this watch's property, a disabled watch with notification rules stays disabled and silent, including the rules it takes, until you enable it.
+                                 * @description Whether the watch notifies. Enabling it again starts from the property as it is then.
                                  * @default true
                                  * @example true
                                  * @example true
@@ -11158,7 +11158,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description The request cannot be applied. Among other causes: NEW_MATCH at PROPERTY scope, or your watchlist already holds 10,000 watches, the most it can hold. */
+            /** @description The request cannot be applied, for example NEW_MATCH at PROPERTY scope. A watchlist that holds 10,000 watches also returns 422, even for a property you already watch. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -11284,7 +11284,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description You already watch this property under the alert named by alertId, both watches have notification rules, and they differ in whether they are enabled or in their destination: the message names the watch already there. Or the property was merged into another one during the update, and a retry succeeds. */
+            /** @description The move merges two watches that both have rules but differ in enabled state or destination; the message names the watch already there. Or the property merged into another one during the update; a retry succeeds. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -11418,7 +11418,7 @@ export interface operations {
                             attributes?: {
                                 /**
                                  * Format: iri-reference
-                                 * @description The watch this event was told to.
+                                 * @description The watch of this event.
                                  * @example https://example.com/
                                  * @example https://example.com/
                                  */
@@ -11440,7 +11440,7 @@ export interface operations {
                                 scope: "PROPERTY" | "LISTING";
                                 /**
                                  * Format: date-time
-                                 * @description Date this event was processed for delivery, null while it is still queued. A processed event has no notification when the watch is no longer active, when no delivery destination could be resolved, or when the destination cannot carry the event type.
+                                 * @description Date the event was processed for delivery; null while the event waits in the queue. A processed event sends nothing if the watch is inactive, has no destination, or has a destination that cannot carry the event type.
                                  * @example 2026-07-28T09:15:00+00:00
                                  * @example 2026-07-28T09:15:00+00:00
                                  */
