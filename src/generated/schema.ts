@@ -3635,7 +3635,7 @@ export interface components {
             /** @description GeoJSON (RFC 7946) point. null when no coordinates are known. */
             geometry?: components["schemas"]["GeoJsonGeometry"] | null;
             /**
-             * @description Localization accuracy of the coordinates.
+             * @description How precise geometry is. PRECISE (house number) and STREET: the advert's own point, at the level its source declares, not verified by us. NEIGHBORHOOD, DISTRICT, CITY: the centre of that area. UNKNOWN: no level is known. When geometry is null, the level is the one the advert declares.
              * @example NEIGHBORHOOD
              * @example NEIGHBORHOOD
              * @enum {string|null}
@@ -4208,7 +4208,7 @@ export interface components {
              */
             updatedAt: string;
             /**
-             * @description True when every listing of this property is no longer online. Expired properties are hidden from search results unless explicitly requested.
+             * @description True when none of this property's listings is online, including a property that holds none. Expired properties are hidden from search results unless the search filters on the listings' expiry date.
              * @default false
              * @example false
              * @example false
