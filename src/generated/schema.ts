@@ -79,13 +79,57 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /**
+         * List your feedback
+         * @description Lists the feedback this account sent, newest first. Each item says where its thread stands and who wrote last, so an answer from the team shows without opening the thread.
+         */
+        get: operations["listFeedback"];
+        put?: never;
+        /**
+         * Send feedback
+         * @description Sends the team a question, a problem met with the service or a suggestion, one subject per feedback. The team answers in the feedback's thread, which the reference names.
+         */
+        post: operations["reportFeedback"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/account/feedback/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read a feedback thread
+         * @description Returns a feedback this account sent, with the team's answers and the account's replies, oldest first. A reply from the team is signed by the team, never by a person.
+         */
+        get: operations["getFeedback"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/account/feedback/{id}/replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
         get?: never;
         put?: never;
         /**
-         * Report a problem
-         * @description Records a problem met with the service, for the team to read. The report is not answered.
+         * Reply to a feedback
+         * @description Adds a reply to a feedback this account sent, and the feedback waits for the team again. Replies and new feedback share one limit per account.
          */
-        post: operations["reportFeedback"];
+        post: operations["replyToFeedback"];
         delete?: never;
         options?: never;
         head?: never;
@@ -107,7 +151,7 @@ export interface paths {
         put?: never;
         /**
          * Create alert
-         * @description Create a new alert. The criteria tree combines and/or groups with sets of property filters. A rule that the alert's destination cannot carry, such as MERGED on an email destination, returns 422. You can hold at most 5,000 alerts, enabled or disabled: once you hold that many, creating another returns 422 until you hold fewer.
+         * @description Creates an alert from a criteria tree, which combines and/or groups of property filters. You can hold at most 5,000 alerts, enabled or disabled.
          */
         post: operations["createAlert"];
         delete?: never;
@@ -130,7 +174,7 @@ export interface paths {
         get: operations["getAlert"];
         /**
          * Update alert
-         * @description Update an existing alert. Only the fields present in the body change: omit a field to keep its stored value, or send a nullable field as null to clear it. Same criteria tree shape as POST. A body that names the rules or the destination returns 422 when a rule cannot be carried by the destination the alert will have, such as MERGED on an email destination. Any update that would leave the alert enabled with no destination of its own returns 422 when your account has no default destination, whether or not the update is what enabled it. Sending notificationDestination as null returns 422 whenever your account has no default destination, for a disabled alert too.
+         * @description Updates the fields you send: omit a field to keep it, or send a nullable field as null to clear it. The criteria tree has the same shape as on POST.
          */
         put: operations["updateAlert"];
         post?: never;
@@ -195,7 +239,7 @@ export interface paths {
         put?: never;
         /**
          * Estimate the volume of an alert
-         * @description Estimates the notifications an alert with these criteria would send per day and per hour once running, from the matching properties that arrived over the last 30 days. A newly saved alert also notifies, in its first days, the matching properties already on the market; this estimate leaves them out. A rough figure that counts new properties only. Not billed.
+         * @description Estimates the notifications per day and per hour that an alert with these criteria would send, from the matching properties of the last 30 days. Not billed.
          */
         post: operations["forecastAlert"];
         delete?: never;
@@ -340,7 +384,7 @@ export interface paths {
         };
         /**
          * List the ancestors of an administrative division (breadcrumb / drill-up)
-         * @description Returns the parent chain of the given division up to the country root — for example a neighborhood, its arrondissement, commune, department, region and country. By default the division itself is excluded and the chain is ordered root first (country first). Use order=NODE_FIRST for immediate-parent first, and includeSelf=true to prepend the division for a ready-to-render breadcrumb.
+         * @description Returns the chain of divisions above the given one, up to its country: for example a neighborhood, its arrondissement, commune, department, region and country. By default the chain starts at the country and leaves out the division itself.
          */
         get: operations["listAdministrativeDivisionAncestors"];
         put?: never;
@@ -360,7 +404,7 @@ export interface paths {
         };
         /**
          * List the descendants of an administrative division, at any depth
-         * @description Returns every division below the given one, across intermediate levels, optionally filtered by type and bounded by maxDepth. maxDepth of 1 returns only the direct children. Use this to list, for example, every neighborhood of a city — including Paris, Lyon and Marseille, whose neighborhoods sit under an arrondissement. Set includeSelf=true to also return the division itself (its full scope: the division and everything below).
+         * @description Returns every division below the given one, at any depth, for example every neighborhood of a city. For Paris, Lyon and Marseille, this includes the neighborhoods under each arrondissement.
          */
         get: operations["listAdministrativeDivisionDescendants"];
         put?: never;
@@ -380,7 +424,7 @@ export interface paths {
         };
         /**
          * Get the boundary of an administrative division
-         * @description Returns the administrative boundary as GeoJSON, ready to draw on a map. The outline is simplified to a level of detail suited to the division size, so a large region stays a small response. Contours change only when location data is reimported, so the response can be cached by the client.
+         * @description Returns the boundary of the division as GeoJSON, simplified to suit the division size so that a large region stays a small response. The boundary rarely changes, so you can cache the response.
          */
         get: operations["getAdministrativeDivisionGeometry"];
         put?: never;
@@ -440,7 +484,7 @@ export interface paths {
         };
         /**
          * Get property
-         * @description Retrieve a single property by its id. If the property was merged into another, its old id still works: the response is the property it was merged into, with the old id in mergedFrom.
+         * @description Retrieve a single property by its id. The old id of a merged property still works: the response is the property it merged into, with the old id in mergedFrom.
          */
         get: operations["getProperty"];
         put?: never;
@@ -482,7 +526,7 @@ export interface paths {
         put?: never;
         /**
          * Resolve the address of a property
-         * @description Finds the exact postal address of a property. Beta: the confidence bands may change. A result is returned whatever the outcome; read the confidence before showing the address. EXACT and HIGH can be shown as the address, MEDIUM and LOW as a probable address, NONE means nothing was found. Covers properties located in France; other countries are refused.
+         * @description Finds the exact postal address of a property located in France. A result comes back whatever the outcome, so read the confidence before showing the address.
          */
         post: operations["resolvePropertyAddress"];
         delete?: never;
@@ -622,7 +666,7 @@ export interface paths {
         put?: never;
         /**
          * Search transactions
-         * @description Search closed real-estate transactions with optional filters (date, property type, price, location ids, and a GeoJSON polygon), cursor-paginated. A transaction reported by more than one source is returned once, with a matched block. Filters are sent in the request body rather than the query string so a large geoshape polygon is not constrained by URL length.
+         * @description Searches closed real-estate transactions, filtered by date, property type, price, location ids or a GeoJSON polygon, with cursor pagination. A transaction reported by several sources is returned once, with a matched block.
          */
         post: operations["searchTransactions"];
         delete?: never;
@@ -736,7 +780,7 @@ export interface webhooks {
         put?: never;
         /**
          * Alert event triggered
-         * @description Sent to your webhook URL when an alert event fires. Verify the HMAC signature (see headers below) and reply with a 2xx status; anything else is retried up to 4 times with exponential back-off. The same event may arrive more than once: use eventId as your idempotency key. The signing key is returned a single time, on the response that creates the first webhook destination of your account; rotate it from your dashboard.
+         * @description Sent to your webhook URL when an alert event fires. Verify the HMAC signature in the headers below, then reply with a 2xx status.
          */
         post: operations["alertEventWebhook"];
         delete?: never;
@@ -809,7 +853,7 @@ export interface components {
             centroid?: components["schemas"]["GeoJsonGeometry"] | null;
             /**
              * Format: uuid
-             * @description Public unique identifier (UUID).
+             * @description Unique id of the resource.
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              */
@@ -994,7 +1038,7 @@ export interface components {
             geometry?: components["schemas"]["GeoJsonGeometry"] | null;
             /**
              * Format: uuid
-             * @description Public unique identifier (UUID).
+             * @description Unique id of the resource.
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              */
@@ -1259,7 +1303,7 @@ export interface components {
             readonly signingKeyHint?: string | null;
             /**
              * Format: uuid
-             * @description Public unique identifier (UUID).
+             * @description Unique id of the resource.
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              */
@@ -1510,14 +1554,14 @@ export interface components {
             scope: "PROPERTY" | "LISTING";
             /**
              * Format: date-time
-             * @description Date this event was processed for delivery, null while it is still queued. An event still null 24 hours after it was created will not be sent. A processed event has no notification when the alert is no longer active, or when no delivery destination could be resolved, or when the destination cannot carry the event type. Events matching none of the alert notification rules are never listed here.
+             * @description Date this event was processed for delivery, null while it is still queued. An event still null 24 hours after it was created will not be sent. Among other cases, a processed event sends nothing if the alert is inactive or the destination cannot carry the event type. It also sends nothing when neither the alert nor your account has a destination. Events matching none of the alert notification rules are never listed here.
              * @example 2026-07-28T09:15:00+00:00
              * @example 2026-07-28T09:15:00+00:00
              */
             notifiedAt?: string | null;
             /**
              * Format: uuid
-             * @description Public unique identifier (UUID).
+             * @description Unique id of the resource.
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              */
@@ -1567,7 +1611,7 @@ export interface components {
                 scope: "PROPERTY" | "LISTING";
                 /**
                  * Format: date-time
-                 * @description Date this event was processed for delivery, null while it is still queued. An event still null 24 hours after it was created will not be sent. A processed event has no notification when the alert is no longer active, or when no delivery destination could be resolved, or when the destination cannot carry the event type. Events matching none of the alert notification rules are never listed here.
+                 * @description Date this event was processed for delivery, null while it is still queued. An event still null 24 hours after it was created will not be sent. Among other cases, a processed event sends nothing if the alert is inactive or the destination cannot carry the event type. It also sends nothing when neither the alert nor your account has a destination. Events matching none of the alert notification rules are never listed here.
                  * @example 2026-07-28T09:15:00+00:00
                  * @example 2026-07-28T09:15:00+00:00
                  */
@@ -1689,7 +1733,7 @@ export interface components {
         };
         AlertNotificationRule: {
             /**
-             * @description Which event notifies. NEW_MATCH: the subject enters your search perimeter. PRICE_CHANGE: its price changes. OTHER_CHANGE: another attribute changes. EXPIRED: it leaves the market. REACTIVATED: it returns to the market, also when you were never told about it, so subscribe to both NEW_MATCH and REACTIVATED to hear of every subject entering your search. MERGED: a property you were told about turned out to be the same as another one and was merged into it; the event describes the property it was merged into, and is available for scope PROPERTY only and for alerts delivered by webhook only: an alert whose destination is an email address cannot subscribe to it. An event type with no rule never notifies, so add a rule for every event you want to receive. OTHER_CHANGE covers every watched attribute except how precisely we placed the property: a coordinate moving inside the same commune is not a change to the advert.
+             * @description Which event notifies. NEW_MATCH: the subject enters your search perimeter. PRICE_CHANGE: its price changes. OTHER_CHANGE: another attribute changes. EXPIRED: it leaves the market. REACTIVATED: it returns to the market, also when you were never told about it. Subscribe to both NEW_MATCH and REACTIVATED to hear of every subject entering your search. MERGED: a property you were told about is the same as another one, and merged into it. The event describes the property it merged into. MERGED exists at scope PROPERTY only, and only for an alert delivered by webhook. An event type with no rule never notifies, so add a rule for every event you want to receive. OTHER_CHANGE ignores a change of the coordinates or their accuracy alone; a change of address, city, district or neighborhood notifies.
              * @example PRICE_CHANGE
              * @example PRICE_CHANGE
              * @enum {string|null}
@@ -1703,7 +1747,7 @@ export interface components {
              * @enum {string}
              */
             scope: "PROPERTY" | "LISTING";
-            /** @description Only for eventType PRICE_CHANGE: the signed variation windows that will trigger a notification, in percent — a drop is negative. A movement notifies when it falls in any one of them. Examples: a drop of at least 5% is one window with lte -5; a move of 5% either way is two windows, lte -5 and gte 5; a drop between 20% and 40% is one window with gte -40 and lte -20. Omit, or send an empty list, for every price change. */
+            /** @description Only for eventType PRICE_CHANGE: the signed variation windows that will trigger a notification, in percent — a drop is negative. A movement notifies when it falls in any one of them. A drop of at least 5% is one window: lte -5. A move of 5% either way is two windows: lte -5 and gte 5. A drop between 20% and 40% is one window: gte -40 and lte -20. Omit, or send an empty list, for every price change. A price movement is measured from a reference price, which is not always the previous price. */
             variationPercent?: components["schemas"]["SignedFloatRange"][];
         };
         AlertVolumeRange: {
@@ -2021,7 +2065,7 @@ export interface components {
              */
             results?: number;
             /**
-             * @description Credits this route cost over the period. Absent when your plan does not charge credits per call, and when the report is filtered by API key or channel. A route whose calls fall into more than one category carries the whole cost on its first row and zero on the others, so the column still adds up to the total. A row showing no calls is a charge posted in this period for a call made before it.
+             * @description Credits this route cost over the period. Absent when your plan does not charge credits per call, and when the report is filtered by API key or channel. A route with calls in several categories carries the whole cost on its first row and zero on the others. The column still adds up to the total. A row showing no calls is a charge posted in this period for a call made before it.
              * @example 26310
              * @example 26310
              */
@@ -2150,7 +2194,7 @@ export interface components {
              */
             results?: number;
             /**
-             * @description Credits these calls cost over the period. Absent when your plan does not charge credits per call, and when the report is filtered by API key or channel, because a charge is recorded against the account and not against either.
+             * @description Credits these calls cost over the period. Absent when your plan does not charge credits per call. Also absent when the report is filtered by API key or channel, because a charge belongs to the account and not to either.
              * @example 48230
              * @example 48230
              */
@@ -2584,13 +2628,13 @@ export interface components {
              */
             isDefault: boolean;
             /**
-             * @description Circuit breaker status: active or suspended
+             * @description SUSPENDED after repeated failed deliveries: events are held, up to a limit per destination, and sent when the destination recovers. ACTIVE otherwise.
              * @default ACTIVE
              * @enum {string}
              */
             readonly status: "ACTIVE" | "SUSPENDED";
             /**
-             * @description HMAC signing key for webhook deliveries. Returned a single time: on the response of the POST that creates the first webhook destination of your account (it is not returned for later destinations and cannot be retrieved again — store it securely). Rotate it from your dashboard.
+             * @description HMAC signing key for webhook deliveries. It is returned once, in the response that creates the first webhook destination of your account. Store it securely: you cannot read it again, and later destinations do not return it. Rotate it from your dashboard.
              * @example whsec_abc123...
              * @example whsec_abc123...
              */
@@ -2603,7 +2647,7 @@ export interface components {
             readonly signingKeyHint?: string | null;
             /**
              * Format: uuid
-             * @description Public unique identifier (UUID).
+             * @description Unique id of the resource.
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              */
@@ -2649,13 +2693,13 @@ export interface components {
                  */
                 isDefault: boolean;
                 /**
-                 * @description Circuit breaker status: active or suspended
+                 * @description SUSPENDED after repeated failed deliveries: events are held, up to a limit per destination, and sent when the destination recovers. ACTIVE otherwise.
                  * @default ACTIVE
                  * @enum {string}
                  */
                 readonly status: "ACTIVE" | "SUSPENDED";
                 /**
-                 * @description HMAC signing key for webhook deliveries. Returned a single time: on the response of the POST that creates the first webhook destination of your account (it is not returned for later destinations and cannot be retrieved again — store it securely). Rotate it from your dashboard.
+                 * @description HMAC signing key for webhook deliveries. It is returned once, in the response that creates the first webhook destination of your account. Store it securely: you cannot read it again, and later destinations do not return it. Rotate it from your dashboard.
                  * @example whsec_abc123...
                  * @example whsec_abc123...
                  */
@@ -2725,7 +2769,7 @@ export interface components {
             readonly lastErrorMessage?: string | null;
             /**
              * Format: uuid
-             * @description Public unique identifier (UUID).
+             * @description Unique id of the resource.
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              */
@@ -2824,7 +2868,7 @@ export interface components {
             propertyId: string | null;
             /**
              * Format: uuid
-             * @description Public unique identifier (UUID).
+             * @description Unique id of the resource.
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              */
@@ -2851,23 +2895,36 @@ export interface components {
                 propertyId: string | null;
             };
         };
-        /** @description A problem report sent to the Stream Estate team. */
+        /** @description A question, problem report or suggestion sent to the Stream Estate team, which answers in the same thread. */
         Feedback: {
             /**
-             * @description Feedback identifier.
+             * @description Feedback id.
              * @example 0193b8c2-7e4a-7c3a-9f1d-2b6e5a4c8d10
              * @example 0193b8c2-7e4a-7c3a-9f1d-2b6e5a4c8d10
              */
             id?: string;
             /**
+             * @description Short name of the feedback, to quote when talking to the team.
+             * @example K7-4M
+             * @example K7-4M
+             */
+            reference?: string | null;
+            /**
+             * @description Where the feedback stands: NEW waits for the team, HANDLED is answered, CLOSED takes no more replies (send a new feedback instead).
+             * @example NEW
+             * @example NEW
+             * @enum {string|null}
+             */
+            status?: "NEW" | "HANDLED" | "CLOSED" | null;
+            /**
              * Format: date-time
-             * @description When the feedback was recorded.
-             * @example 2026-11-19T10:30:00+00:00
-             * @example 2026-11-19T10:30:00+00:00
+             * @description When the feedback was sent.
+             * @example 2026-11-24T09:00:00+00:00
+             * @example 2026-11-24T09:00:00+00:00
              */
             createdAt?: string | null;
         };
-        /** @description A problem report sent to the Stream Estate team. */
+        /** @description A question, problem report or suggestion sent to the Stream Estate team, which answers in the same thread. */
         "Feedback.FeedbackInput": {
             /**
              * @description What happened, and what was expected instead.
@@ -2935,13 +2992,343 @@ export interface components {
             type: string;
             attributes?: {
                 /**
+                 * @description Short name of the feedback, to quote when talking to the team.
+                 * @example K7-4M
+                 * @example K7-4M
+                 */
+                reference?: string | null;
+                /**
+                 * @description Where the feedback stands: NEW waits for the team, HANDLED is answered, CLOSED takes no more replies (send a new feedback instead).
+                 * @example NEW
+                 * @example NEW
+                 * @enum {string|null}
+                 */
+                status?: "NEW" | "HANDLED" | "CLOSED" | null;
+                /**
                  * Format: date-time
-                 * @description When the feedback was recorded.
-                 * @example 2026-11-19T10:30:00+00:00
-                 * @example 2026-11-19T10:30:00+00:00
+                 * @description When the feedback was sent.
+                 * @example 2026-11-24T09:00:00+00:00
+                 * @example 2026-11-24T09:00:00+00:00
                  */
                 createdAt?: string | null;
             };
+        };
+        /** @description A reply the sender of a feedback writes in its thread. */
+        FeedbackReply: {
+            /**
+             * @description Reply id.
+             * @example 0193b8c2-7e4a-7c3a-9f1d-2b6e5a4c8d12
+             * @example 0193b8c2-7e4a-7c3a-9f1d-2b6e5a4c8d12
+             */
+            id?: string;
+            /**
+             * @description Id of the feedback the reply belongs to.
+             * @example 0193b8c2-7e4a-7c3a-9f1d-2b6e5a4c8d10
+             * @example 0193b8c2-7e4a-7c3a-9f1d-2b6e5a4c8d10
+             */
+            feedbackId?: string;
+            /**
+             * @description Who wrote the reply: CUSTOMER for this account.
+             * @example CUSTOMER
+             * @example CUSTOMER
+             * @enum {string}
+             */
+            author?: "CUSTOMER" | "TEAM";
+            /**
+             * @description The reply's text.
+             * @example Great, an Excel export would help too.
+             * @example Great, an Excel export would help too.
+             */
+            message?: string;
+            /**
+             * Format: date-time
+             * @description When the reply was written.
+             * @example 2026-11-25T11:00:00+00:00
+             * @example 2026-11-25T11:00:00+00:00
+             */
+            createdAt?: string | null;
+        };
+        /** @description A reply the sender of a feedback writes in its thread. */
+        "FeedbackReply.FeedbackReplyInput": {
+            /**
+             * @description The reply's text.
+             * @default
+             * @example Great, an Excel export would help too.
+             * @example Great, an Excel export would help too.
+             */
+            message: string;
+        };
+        "FeedbackReply.FeedbackReplyInput.jsonapi": {
+            /**
+             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+             */
+            id?: string;
+            /**
+             * @example FeedbackReply.FeedbackReply
+             * @example FeedbackReply.FeedbackReply
+             */
+            type: string;
+            attributes?: {
+                /**
+                 * @description The reply's text.
+                 * @default
+                 * @example Great, an Excel export would help too.
+                 * @example Great, an Excel export would help too.
+                 */
+                message: string;
+            };
+        };
+        "FeedbackReply.jsonapi": {
+            /**
+             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+             */
+            id: string;
+            /**
+             * @example FeedbackReply
+             * @example FeedbackReply
+             */
+            type: string;
+            attributes?: {
+                /**
+                 * @description Id of the feedback the reply belongs to.
+                 * @example 0193b8c2-7e4a-7c3a-9f1d-2b6e5a4c8d10
+                 * @example 0193b8c2-7e4a-7c3a-9f1d-2b6e5a4c8d10
+                 */
+                feedbackId?: string;
+                /**
+                 * @description Who wrote the reply: CUSTOMER for this account.
+                 * @example CUSTOMER
+                 * @example CUSTOMER
+                 * @enum {string}
+                 */
+                author?: "CUSTOMER" | "TEAM";
+                /**
+                 * @description The reply's text.
+                 * @example Great, an Excel export would help too.
+                 * @example Great, an Excel export would help too.
+                 */
+                message?: string;
+                /**
+                 * Format: date-time
+                 * @description When the reply was written.
+                 * @example 2026-11-25T11:00:00+00:00
+                 * @example 2026-11-25T11:00:00+00:00
+                 */
+                createdAt?: string | null;
+            };
+        };
+        /** @description Where a feedback thread this account opened stands, and who wrote last. */
+        FeedbackSummary: {
+            /**
+             * @description Feedback id.
+             * @example 0193b8c2-7e4a-7c3a-9f1d-2b6e5a4c8d10
+             * @example 0193b8c2-7e4a-7c3a-9f1d-2b6e5a4c8d10
+             */
+            id?: string;
+            /**
+             * @description Short name of the feedback, to quote when talking to the team.
+             * @example K7-4M
+             * @example K7-4M
+             */
+            reference?: string | null;
+            /**
+             * @description What the feedback is about, if the sender said.
+             * @example Export
+             * @example Export
+             */
+            subject?: string | null;
+            /**
+             * @description The message that opened the feedback.
+             * @default
+             * @example Could you add a CSV export of the search results?
+             * @example Could you add a CSV export of the search results?
+             */
+            message: string;
+            /**
+             * @description Where the feedback stands: NEW waits for the team, HANDLED is answered, CLOSED takes no more replies (send a new feedback instead).
+             * @example HANDLED
+             * @example HANDLED
+             * @enum {string|null}
+             */
+            status?: "NEW" | "HANDLED" | "CLOSED" | null;
+            /**
+             * Format: date-time
+             * @description When the feedback was sent.
+             * @example 2026-11-24T09:00:00+00:00
+             * @example 2026-11-24T09:00:00+00:00
+             */
+            createdAt?: string | null;
+            /**
+             * Format: date-time
+             * @description When the team closed the feedback; null while it is open.
+             * @example 2026-11-26T09:00:00+00:00
+             * @example 2026-11-26T09:00:00+00:00
+             */
+            closedAt?: ((string | null) | null) | null;
+            /**
+             * Format: date-time
+             * @description When the last message of the thread was written, the opening message included.
+             * @example 2026-11-25T10:00:00+00:00
+             * @example 2026-11-25T10:00:00+00:00
+             */
+            lastMessageAt?: string | null;
+            /**
+             * @description Who wrote the last message of the thread: CUSTOMER for this account, TEAM for the Stream Estate team.
+             * @example TEAM
+             * @example TEAM
+             * @enum {string|null}
+             */
+            lastAuthor?: "CUSTOMER" | "TEAM" | null;
+        };
+        /** @description A feedback with the answers of the Stream Estate team and the sender's replies. */
+        FeedbackThread: {
+            /**
+             * @description Short name of the feedback, to quote when talking to the team.
+             * @example K7-4M
+             * @example K7-4M
+             */
+            reference?: string | null;
+            /**
+             * @description What the feedback is about, if the sender said.
+             * @example Export
+             * @example Export
+             */
+            subject?: string | null;
+            /**
+             * @description The message that opened the feedback.
+             * @default
+             * @example Could you add a CSV export of the search results?
+             * @example Could you add a CSV export of the search results?
+             */
+            message: string;
+            /**
+             * @description A change the sender suggested, if any.
+             * @example Add an export button above the results.
+             * @example Add an export button above the results.
+             */
+            proposedFix?: ((string | null) | null) | null;
+            /**
+             * @description Where the feedback stands: NEW waits for the team, HANDLED is answered, CLOSED takes no more replies (send a new feedback instead).
+             * @example HANDLED
+             * @example HANDLED
+             * @enum {string|null}
+             */
+            status?: "NEW" | "HANDLED" | "CLOSED" | null;
+            /**
+             * Format: date-time
+             * @description When the feedback was sent.
+             * @example 2026-11-24T09:00:00+00:00
+             * @example 2026-11-24T09:00:00+00:00
+             */
+            createdAt?: string | null;
+            /**
+             * Format: date-time
+             * @description When the team closed the feedback; null while it is open.
+             * @example 2026-11-26T09:00:00+00:00
+             * @example 2026-11-26T09:00:00+00:00
+             */
+            closedAt?: ((string | null) | null) | null;
+            /** @description The replies under the opening message, oldest first. */
+            replies?: components["schemas"]["FeedbackThreadReply"][];
+            /**
+             * Format: uuid
+             * @description Unique id of the resource.
+             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+             */
+            readonly id?: string;
+        };
+        "FeedbackThread.jsonapi": {
+            /**
+             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+             */
+            id: string;
+            /**
+             * @example FeedbackThread
+             * @example FeedbackThread
+             */
+            type: string;
+            attributes?: {
+                /**
+                 * @description Short name of the feedback, to quote when talking to the team.
+                 * @example K7-4M
+                 * @example K7-4M
+                 */
+                reference?: string | null;
+                /**
+                 * @description What the feedback is about, if the sender said.
+                 * @example Export
+                 * @example Export
+                 */
+                subject?: string | null;
+                /**
+                 * @description The message that opened the feedback.
+                 * @default
+                 * @example Could you add a CSV export of the search results?
+                 * @example Could you add a CSV export of the search results?
+                 */
+                message: string;
+                /**
+                 * @description A change the sender suggested, if any.
+                 * @example Add an export button above the results.
+                 * @example Add an export button above the results.
+                 */
+                proposedFix?: ((string | null) | null) | null;
+                /**
+                 * @description Where the feedback stands: NEW waits for the team, HANDLED is answered, CLOSED takes no more replies (send a new feedback instead).
+                 * @example HANDLED
+                 * @example HANDLED
+                 * @enum {string|null}
+                 */
+                status?: "NEW" | "HANDLED" | "CLOSED" | null;
+                /**
+                 * Format: date-time
+                 * @description When the feedback was sent.
+                 * @example 2026-11-24T09:00:00+00:00
+                 * @example 2026-11-24T09:00:00+00:00
+                 */
+                createdAt?: string | null;
+                /**
+                 * Format: date-time
+                 * @description When the team closed the feedback; null while it is open.
+                 * @example 2026-11-26T09:00:00+00:00
+                 * @example 2026-11-26T09:00:00+00:00
+                 */
+                closedAt?: ((string | null) | null) | null;
+                /** @description The replies under the opening message, oldest first. */
+                replies?: components["schemas"]["FeedbackThreadReply"][];
+            };
+        };
+        FeedbackThreadReply: {
+            /**
+             * @description Reply id.
+             * @example 0193b8c2-7e4a-7c3a-9f1d-2b6e5a4c8d11
+             * @example 0193b8c2-7e4a-7c3a-9f1d-2b6e5a4c8d11
+             */
+            id?: string;
+            /**
+             * @description Who wrote the reply: CUSTOMER for this account, TEAM for the Stream Estate team.
+             * @example TEAM
+             * @example TEAM
+             * @enum {string}
+             */
+            author?: "CUSTOMER" | "TEAM";
+            /**
+             * @description The reply's text.
+             * @example Thanks, the export is on our roadmap.
+             * @example Thanks, the export is on our roadmap.
+             */
+            message?: string;
+            /**
+             * Format: date-time
+             * @description When the reply was written.
+             * @example 2026-11-25T10:00:00+00:00
+             * @example 2026-11-25T10:00:00+00:00
+             */
+            createdAt?: string | null;
         };
         GeoJsonGeometry: {
             /**
@@ -3625,7 +4012,7 @@ export interface components {
             };
             /**
              * Format: uuid
-             * @description Public unique identifier (UUID).
+             * @description Unique id of the resource.
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              */
@@ -3642,7 +4029,7 @@ export interface components {
              */
             accuracy?: "PRECISE" | "STREET" | "CITY" | "UNKNOWN" | "NEIGHBORHOOD" | "DISTRICT" | null;
             /**
-             * @description Free-form street address (canonical listing).
+             * @description Free-form street address of the property.
              * @example 10 rue Eugène Sue
              * @example 10 rue Eugène Sue
              */
@@ -3843,7 +4230,7 @@ export interface components {
         };
         PricingSection: {
             /**
-             * @description Displayed price of the property, taken from its listings still online, or from the ones online last when none is, leaving out those whose price looks incoherent with the local market unless all do.
+             * @description Displayed price of the property, taken from its listings still online, or from the listings online last when none is. Listings whose price is incoherent with the local market are left out, unless all are.
              * @example 400000
              * @example 400000
              */
@@ -4175,7 +4562,7 @@ export interface components {
              * @example 019dedb1-fdf4-714c-8392-5b9cfd63cde3
              */
             id: string;
-            /** @description Aggregated canonical view of the property (carries the property timestamps). Each characteristic comes from the listings still online that state it, or from the ones online last when none does; the location comes from the most precise listing, the energy diagnostic from the most complete listing that agrees with it, and the law of a legal area that names none from a listing stating the same surface. */
+            /** @description Aggregated view of the property, built from its listings, with the property timestamps. */
             property?: components["schemas"]["PropertySection"];
             /** @description Deduplicated publishers across all listings of the property. */
             publishers?: components["schemas"]["PublisherSection"][];
@@ -4372,7 +4759,7 @@ export interface components {
             readonly website?: string | null;
             /**
              * Format: uuid
-             * @description Public unique identifier (UUID).
+             * @description Unique id of the resource.
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              */
@@ -4485,7 +4872,7 @@ export interface components {
              */
             mandate?: "NON_EXCLUSIVE" | "EXCLUSIVE" | "SEMI_EXCLUSIVE" | null;
             /**
-             * @description Canonical reference the publisher uses on this property (the agency's internal listing reference, "publishing reference" in legacy parlance).
+             * @description Reference the publisher gives this property, such as the agency's own listing reference.
              * @example REF-AB42
              * @example REF-AB42
              */
@@ -4565,7 +4952,7 @@ export interface components {
             domain?: string;
             /**
              * Format: uuid
-             * @description Public unique identifier (UUID).
+             * @description Unique id of the resource.
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              */
@@ -4606,7 +4993,7 @@ export interface components {
             name?: string;
             /**
              * Format: uuid
-             * @description Public unique identifier (UUID).
+             * @description Unique id of the resource.
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              */
@@ -5468,7 +5855,7 @@ export interface components {
             };
         };
         UnitEnergy: {
-            /** @description Heating systems / carriers reported on the canonical listing. */
+            /** @description Heating systems and energy carriers reported for the property. */
             heating?: components["schemas"]["Unit.Heating"][];
         };
         UnitSection: {
@@ -5655,7 +6042,7 @@ export interface components {
             parking?: components["schemas"]["Unit.Parking"] | null;
             /** @description Regulatory diagnostic of the unit (DPE, energy audit). */
             diagnostic?: components["schemas"]["UnitDiagnostic"] | null;
-            /** @description Energy equipment (heating systems / carriers) attached to the canonical diagnostic's source listing. */
+            /** @description Energy equipment of the property: its heating systems and energy carriers, from the listing of its energy diagnostic. */
             energy?: components["schemas"]["UnitEnergy"] | null;
         };
         /** @description A property of your watchlist, with the notifications you chose for it. */
@@ -5710,7 +6097,7 @@ export interface components {
             readonly signingKeyHint?: string | null;
             /**
              * Format: uuid
-             * @description Public unique identifier (UUID).
+             * @description Unique id of the resource.
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              */
@@ -5975,14 +6362,14 @@ export interface components {
             scope: "PROPERTY" | "LISTING";
             /**
              * Format: date-time
-             * @description Date the event was processed for delivery; null while the event waits in the queue. A processed event sends nothing if the watch is inactive, has no destination, or has a destination that cannot carry the event type.
+             * @description Date the event was processed for delivery; null while the event waits in the queue. Among other cases, a processed event sends nothing if the watch is inactive or the destination cannot carry the event type. It also sends nothing when neither the watch nor your account has a destination.
              * @example 2026-07-28T09:15:00+00:00
              * @example 2026-07-28T09:15:00+00:00
              */
             notifiedAt?: string | null;
             /**
              * Format: uuid
-             * @description Public unique identifier (UUID).
+             * @description Unique id of the resource.
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              */
@@ -6039,7 +6426,7 @@ export interface components {
                 scope: "PROPERTY" | "LISTING";
                 /**
                  * Format: date-time
-                 * @description Date the event was processed for delivery; null while the event waits in the queue. A processed event sends nothing if the watch is inactive, has no destination, or has a destination that cannot carry the event type.
+                 * @description Date the event was processed for delivery; null while the event waits in the queue. Among other cases, a processed event sends nothing if the watch is inactive or the destination cannot carry the event type. It also sends nothing when neither the watch nor your account has a destination.
                  * @example 2026-07-28T09:15:00+00:00
                  * @example 2026-07-28T09:15:00+00:00
                  */
@@ -6091,7 +6478,7 @@ export interface components {
             /** @description Child nodes — all must match. */
             and?: components["schemas"]["CriteriaNode"][];
         };
-        /** @description A search criteria node. Exactly one of three shapes: a flat Filters object (most common), {"and": [...]} requiring all children to match, or {"or": [...]} requiring at least one child to match. */
+        /** @description A search criteria node: a flat Filters object (most common), {"and": [...]} where all children match, or {"or": [...]} where one child matches. */
         CriteriaNode: components["schemas"]["Filters"] | components["schemas"]["AndNode"] | components["schemas"]["OrNode"];
         OrNode: {
             /** @description Child nodes — at least one must match. */
@@ -6525,7 +6912,7 @@ export interface components {
             orientation?: components["schemas"]["OrientationFilters"] | null;
             /** @description Condition filter (in / nin / inOrMissing). */
             condition?: components["schemas"]["ConditionFilters"] | null;
-            /** @description Filters on the canonical regulatory diagnostic (DPE / audit): regulatory standard, per-score rating letters and/or value ranges. */
+            /** @description Filters on the regulatory diagnostic of the property (DPE / audit): regulatory standard, per-score rating letters and/or value ranges. */
             diagnostic?: components["schemas"]["UnitDiagnosticFilter"] | null;
             /** @description Filters on the unit's energy heating (system, fuel, collective flag). */
             energy?: components["schemas"]["EnergyFilters"] | null;
@@ -6554,7 +6941,7 @@ export interface components {
              */
             nin?: ("LAST_FLOOR" | "GROUND_FLOOR" | "GARDEN_FLOOR" | "FURNISHED" | "DISABLED_ACCESS" | "EQUIPPED_KITCHEN" | "FIREPLACE" | "AIR_CONDITIONING" | "DOUBLE_GLAZING" | "PARQUET" | "BALCONY" | "TERRACE" | "GARDEN" | "DRESSING" | "CROSSING" | "QUIET" | "CELLAR" | "BASEMENT" | "STORAGE")[];
             /**
-             * @description Features the property is allowed to have OR be missing — keeps properties where the feature is documented true AND those where it has not been documented at all. Excludes only explicitly-false properties.
+             * @description Features the property may have or leave undocumented. Keeps properties where the feature is true and properties that do not document it. Excludes only properties where the feature is false.
              * @example [
              *       "FURNISHED"
              *     ]
@@ -7246,7 +7633,7 @@ export interface components {
             lte?: number | null;
         };
         "PropertySearch.PropertySearchRequestInput": {
-            /** @description Search criteria tree. A node is one of: a flat set of filters (most common); {"and": [...]} requiring all children to match; {"or": [...]} requiring at least one child to match. Omit to match every property except new-build and under-construction ones, which are left out unless property.constructionStatus is filtered. */
+            /** @description Search criteria tree. A node is a flat set of filters (most common), {"and": [...]} where all children match, or {"or": [...]} where one child matches. Omit to match every property except new-build and under-construction ones, which are left out unless property.constructionStatus is filtered. */
             criteria?: components["schemas"]["CriteriaNode"] | null;
             /**
              * @description Pagination mode — "PAGE" (default, offset-based) or "CURSOR" (cursor-based). In "PAGE" mode, use page+size. In "CURSOR" mode, use cursor+size.
@@ -7257,14 +7644,14 @@ export interface components {
              */
             paginationType: "PAGE" | "CURSOR";
             /**
-             * @description Page number (1-based). Honored only when paginationType is "PAGE".
+             * @description Page number (1-based). Honored only when paginationType is PAGE.
              * @default 1
              * @example 1
              * @example 1
              */
             page: number | null;
             /**
-             * @description Number of items per page, from 0 to 100. With 0 the response carries no item, only the number of matching properties, readable as meta.totalItems in the JSON:API format and reported up to 10,000 in "PAGE" mode.
+             * @description Number of items per page, from 0 to 100. With 0 the response carries no item, only the number of matching properties. Read it as meta.totalItems in the JSON:API format; PAGE mode reports it up to 10,000.
              * @default 10
              * @example 10
              * @example 10
@@ -7310,7 +7697,7 @@ export interface components {
              */
             enabled?: boolean;
             criteria?: components["schemas"]["Alert.CriteriaNode"] | null;
-            /** @description Notification destination. Provide exactly one destination input. On create, omit it to use your default destination at delivery time; on update, omit it to keep the current destination, or send null to go back to your default. */
+            /** @description Notification destination. Provide exactly one destination input. On create, omit it to use your default destination at delivery time. On update, omit it to keep the current destination, or send null to go back to your default. */
             notificationDestination?: components["schemas"]["NotificationDestination"] | null;
             /** @description Notification configuration, which selects the event types you receive. On create, omit it and the alert never notifies; on update, omit it to keep the current configuration, or send null to stop notifying. */
             notificationConfig?: components["schemas"]["AlertNotificationConfig"] | null;
@@ -7355,7 +7742,7 @@ export interface components {
             /** @description Child nodes — at least one must match. */
             or?: components["schemas"]["Alert.CriteriaNode"][];
         };
-        /** @description An alert criteria node. Same shapes as the property-search criteria (a flat Filters object, {"and": [...]}, or {"or": [...]}) but the dates, changes and property.id filters are not supported — they only apply to property search. */
+        /** @description An alert criteria node, with the same shapes as the property-search criteria. The dates, changes and property.id filters apply only to property search. */
         "Alert.CriteriaNode": components["schemas"]["Alert.Filters"] | components["schemas"]["Alert.AndNode"] | components["schemas"]["Alert.OrNode"];
         "PropertySearchResult.jsonapi": {
             /**
@@ -7369,7 +7756,7 @@ export interface components {
              * @enum {string}
              */
             type: "Property";
-            /** @description Aggregated canonical view of the property (carries the property timestamps). Each characteristic comes from the listings still online that state it, or from the ones online last when none does; the location comes from the most precise listing, the energy diagnostic from the most complete listing that agrees with it, and the law of a legal area that names none from a listing stating the same surface. */
+            /** @description Aggregated view of the property, built from its listings, with the property timestamps. */
             attributes?: components["schemas"]["PropertySection"];
             relationships?: {
                 listings: {
@@ -7837,7 +8224,7 @@ export interface components {
                  */
                 mandate?: "NON_EXCLUSIVE" | "EXCLUSIVE" | "SEMI_EXCLUSIVE" | null;
                 /**
-                 * @description Canonical reference the publisher uses on this property (the agency's internal listing reference, "publishing reference" in legacy parlance).
+                 * @description Reference the publisher gives this property, such as the agency's own listing reference.
                  * @example REF-AB42
                  * @example REF-AB42
                  */
@@ -8258,13 +8645,13 @@ export interface operations {
                                  */
                                 isDefault: boolean;
                                 /**
-                                 * @description Circuit breaker status: active or suspended
+                                 * @description SUSPENDED after repeated failed deliveries: events are held, up to a limit per destination, and sent when the destination recovers. ACTIVE otherwise.
                                  * @default ACTIVE
                                  * @enum {string}
                                  */
                                 readonly status: "ACTIVE" | "SUSPENDED";
                                 /**
-                                 * @description HMAC signing key for webhook deliveries. Returned a single time: on the response of the POST that creates the first webhook destination of your account (it is not returned for later destinations and cannot be retrieved again — store it securely). Rotate it from your dashboard.
+                                 * @description HMAC signing key for webhook deliveries. It is returned once, in the response that creates the first webhook destination of your account. Store it securely: you cannot read it again, and later destinations do not return it. Rotate it from your dashboard.
                                  * @example whsec_abc123...
                                  * @example whsec_abc123...
                                  */
@@ -8277,7 +8664,7 @@ export interface operations {
                                 readonly signingKeyHint?: string | null;
                                 /**
                                  * Format: uuid
-                                 * @description Public unique identifier (UUID).
+                                 * @description Unique id of the resource.
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  */
@@ -8470,6 +8857,129 @@ export interface operations {
             };
         };
     };
+    listFeedback: {
+        parameters: {
+            query?: {
+                /** @description The collection page number */
+                page?: number;
+                /** @description The number of items per page */
+                size?: number;
+                /** @description Restrict to feedback in this status. */
+                status?: "NEW" | "HANDLED" | "CLOSED";
+                /** @description Restrict to the feedback with this reference, with or without its dash, in any case. */
+                reference?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description FeedbackSummary collection */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["JsonApiCollectionBaseSchema"] & {
+                        data?: {
+                            /**
+                             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                             */
+                            id: string;
+                            /**
+                             * @example FeedbackSummary
+                             * @example FeedbackSummary
+                             */
+                            type: string;
+                            attributes?: {
+                                /**
+                                 * @description Feedback id.
+                                 * @example 0193b8c2-7e4a-7c3a-9f1d-2b6e5a4c8d10
+                                 * @example 0193b8c2-7e4a-7c3a-9f1d-2b6e5a4c8d10
+                                 */
+                                _id?: string;
+                                /**
+                                 * @description Short name of the feedback, to quote when talking to the team.
+                                 * @example K7-4M
+                                 * @example K7-4M
+                                 */
+                                reference?: string | null;
+                                /**
+                                 * @description What the feedback is about, if the sender said.
+                                 * @example Export
+                                 * @example Export
+                                 */
+                                subject?: string | null;
+                                /**
+                                 * @description The message that opened the feedback.
+                                 * @default
+                                 * @example Could you add a CSV export of the search results?
+                                 * @example Could you add a CSV export of the search results?
+                                 */
+                                message: string;
+                                /**
+                                 * @description Where the feedback stands: NEW waits for the team, HANDLED is answered, CLOSED takes no more replies (send a new feedback instead).
+                                 * @example HANDLED
+                                 * @example HANDLED
+                                 * @enum {string|null}
+                                 */
+                                status?: "NEW" | "HANDLED" | "CLOSED" | null;
+                                /**
+                                 * Format: date-time
+                                 * @description When the feedback was sent.
+                                 * @example 2026-11-24T09:00:00+00:00
+                                 * @example 2026-11-24T09:00:00+00:00
+                                 */
+                                createdAt?: string | null;
+                                /**
+                                 * Format: date-time
+                                 * @description When the team closed the feedback; null while it is open.
+                                 * @example 2026-11-26T09:00:00+00:00
+                                 * @example 2026-11-26T09:00:00+00:00
+                                 */
+                                closedAt?: ((string | null) | null) | null;
+                                /**
+                                 * Format: date-time
+                                 * @description When the last message of the thread was written, the opening message included.
+                                 * @example 2026-11-25T10:00:00+00:00
+                                 * @example 2026-11-25T10:00:00+00:00
+                                 */
+                                lastMessageAt?: string | null;
+                                /**
+                                 * @description Who wrote the last message of the thread: CUSTOMER for this account, TEAM for the Stream Estate team.
+                                 * @example TEAM
+                                 * @example TEAM
+                                 * @enum {string|null}
+                                 */
+                                lastAuthor?: "CUSTOMER" | "TEAM" | null;
+                            };
+                        }[];
+                    };
+                    "application/json": components["schemas"]["FeedbackSummary"][];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["Error.jsonapi"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The status is not one of the listed values. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     reportFeedback: {
         parameters: {
             query?: never;
@@ -8485,7 +8995,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The feedback is recorded for the team. */
+            /** @description The feedback is recorded for the team, with its reference. */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -8518,6 +9028,138 @@ export interface operations {
                 };
             };
             /** @description The message is empty, or a field is too long. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["ConstraintViolation.jsonapi"];
+                    "application/problem+json": components["schemas"]["ConstraintViolation"];
+                    "application/json": components["schemas"]["ConstraintViolation"];
+                };
+            };
+            /** @description This account sent too much feedback. The error detail says how many seconds to wait. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getFeedback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Feedback id
+                 * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The feedback and its replies, oldest first. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["FeedbackThread.jsonapi"];
+                    "application/json": components["schemas"]["FeedbackThread"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["Error.jsonapi"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description This account sent no feedback with this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    replyToFeedback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Feedback id
+                 * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** @description The new FeedbackReply resource */
+        requestBody: {
+            content: {
+                "application/vnd.api+json": components["schemas"]["FeedbackReply.FeedbackReplyInput.jsonapi"];
+                "application/json": components["schemas"]["FeedbackReply.FeedbackReplyInput"];
+            };
+        };
+        responses: {
+            /** @description The reply is recorded in the thread, which waits for the team again. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["FeedbackReply.jsonapi"];
+                    "application/json": components["schemas"]["FeedbackReply"];
+                };
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["Error.jsonapi"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["Error.jsonapi"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description This account sent no feedback with this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The feedback is closed and takes no more replies; send a new feedback instead. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The message is empty or too long. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -8713,7 +9355,7 @@ export interface operations {
                                 readonly signingKeyHint?: string | null;
                                 /**
                                  * Format: uuid
-                                 * @description Public unique identifier (UUID).
+                                 * @description Unique id of the resource.
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  */
@@ -8951,7 +9593,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description An error occurred */
+            /** @description The request cannot be applied. Among other causes: a body naming the rules or the destination, if the destination cannot carry a rule, such as MERGED on email. An update leaving the alert enabled with no destination of its own, if your account has no default destination. Sending notificationDestination as null, if your account has no default destination, even for a disabled alert. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -9086,14 +9728,14 @@ export interface operations {
                                 scope: "PROPERTY" | "LISTING";
                                 /**
                                  * Format: date-time
-                                 * @description Date this event was processed for delivery, null while it is still queued. An event still null 24 hours after it was created will not be sent. A processed event has no notification when the alert is no longer active, or when no delivery destination could be resolved, or when the destination cannot carry the event type. Events matching none of the alert notification rules are never listed here.
+                                 * @description Date this event was processed for delivery, null while it is still queued. An event still null 24 hours after it was created will not be sent. Among other cases, a processed event sends nothing if the alert is inactive or the destination cannot carry the event type. It also sends nothing when neither the alert nor your account has a destination. Events matching none of the alert notification rules are never listed here.
                                  * @example 2026-07-28T09:15:00+00:00
                                  * @example 2026-07-28T09:15:00+00:00
                                  */
                                 notifiedAt?: string | null;
                                 /**
                                  * Format: uuid
-                                 * @description Public unique identifier (UUID).
+                                 * @description Unique id of the resource.
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  */
@@ -9253,7 +9895,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The estimate */
+            /** @description The estimate, a rough figure that counts new properties only. A new alert also notifies, in its first days, matching properties already on the market; the estimate leaves them out. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -9492,7 +10134,7 @@ export interface operations {
                                 readonly lastErrorMessage?: string | null;
                                 /**
                                  * Format: uuid
-                                 * @description Public unique identifier (UUID).
+                                 * @description Unique id of the resource.
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  */
@@ -9619,7 +10261,7 @@ export interface operations {
                                 propertyId?: string | null;
                                 /**
                                  * Format: uuid
-                                 * @description Public unique identifier (UUID).
+                                 * @description Unique id of the resource.
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  */
@@ -9903,7 +10545,7 @@ export interface operations {
                                 centroid?: components["schemas"]["GeoJsonGeometry"] | null;
                                 /**
                                  * Format: uuid
-                                 * @description Public unique identifier (UUID).
+                                 * @description Unique id of the resource.
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  */
@@ -10044,7 +10686,7 @@ export interface operations {
                                 centroid?: components["schemas"]["GeoJsonGeometry"] | null;
                                 /**
                                  * Format: uuid
-                                 * @description Public unique identifier (UUID).
+                                 * @description Unique id of the resource.
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  */
@@ -10121,7 +10763,7 @@ export interface operations {
         parameters: {
             query: {
                 /**
-                 * @description Search query string (minimum 1 character): a name, a postal code prefix, the code of an administrative subregion (a French department number such as 83), or a usual abbreviation such as PACA.
+                 * @description Search text of at least 1 character. It can be a name, a postal code prefix, a subregion code such as the French department number 83, or an abbreviation such as PACA.
                  * @example paris
                  */
                 query: string;
@@ -10247,7 +10889,7 @@ export interface operations {
                                 };
                                 /**
                                  * Format: uuid
-                                 * @description Public unique identifier (UUID).
+                                 * @description Unique id of the resource.
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  */
@@ -10487,7 +11129,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The resolution, found or not */
+            /** @description The resolution, found or not. Show EXACT and HIGH as the address, and MEDIUM and LOW as a probable address; NONE means nothing was found. Beta: the confidence bands may change. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -10543,7 +11185,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description A source did not answer; retry later */
+            /** @description The address cannot be resolved now; retry later */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -10640,7 +11282,7 @@ export interface operations {
                                 name?: string;
                                 /**
                                  * Format: uuid
-                                 * @description Public unique identifier (UUID).
+                                 * @description Unique id of the resource.
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  */
@@ -10761,7 +11403,7 @@ export interface operations {
                                 domain?: string;
                                 /**
                                  * Format: uuid
-                                 * @description Public unique identifier (UUID).
+                                 * @description Unique id of the resource.
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  */
@@ -11023,7 +11665,7 @@ export interface operations {
                                 readonly signingKeyHint?: string | null;
                                 /**
                                  * Format: uuid
-                                 * @description Public unique identifier (UUID).
+                                 * @description Unique id of the resource.
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  */
@@ -11440,14 +12082,14 @@ export interface operations {
                                 scope: "PROPERTY" | "LISTING";
                                 /**
                                  * Format: date-time
-                                 * @description Date the event was processed for delivery; null while the event waits in the queue. A processed event sends nothing if the watch is inactive, has no destination, or has a destination that cannot carry the event type.
+                                 * @description Date the event was processed for delivery; null while the event waits in the queue. Among other cases, a processed event sends nothing if the watch is inactive or the destination cannot carry the event type. It also sends nothing when neither the watch nor your account has a destination.
                                  * @example 2026-07-28T09:15:00+00:00
                                  * @example 2026-07-28T09:15:00+00:00
                                  */
                                 notifiedAt?: string | null;
                                 /**
                                  * Format: uuid
-                                 * @description Public unique identifier (UUID).
+                                 * @description Unique id of the resource.
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  */
@@ -11574,7 +12216,7 @@ export interface operations {
             header: {
                 /** @description Unix timestamp (seconds, UTC) when the request was signed. Included in the signed payload — reject requests with a stale timestamp to prevent replays. */
                 "X-Webhook-Timestamp": string;
-                /** @description sha256={hex_hmac} — HMAC-SHA256 of {X-Webhook-Timestamp}.{raw_body} using your account signing key. */
+                /** @description sha256={hex_hmac} — HMAC-SHA256 of {X-Webhook-Timestamp}.{raw_body} using your account signing key. The signing key is returned once, on the response that creates the first webhook destination of your account. Rotate it from your dashboard. */
                 "X-Webhook-Signature": string;
                 /** @description Always StreamEstate-Webhook/1.0. */
                 "User-Agent": string;
@@ -11582,7 +12224,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        /** @description Signed alert event payload. */
+        /** @description Signed alert event payload. The same event may arrive more than once: use eventId as your idempotency key. */
         requestBody: {
             content: {
                 /**
@@ -11917,7 +12559,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Any non-2xx status (and any timeout or connection error) is treated as a delivery failure and triggers a retry. */
+            /** @description Any other status, a timeout or a connection error is a delivery failure. The event is then retried up to 3 times with exponential back-off. */
             default: {
                 headers: {
                     [name: string]: unknown;
