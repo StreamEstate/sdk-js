@@ -72,6 +72,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/account/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List your feedback
+         * @description Lists the feedback this account sent, newest first. Each item says where its thread stands and who wrote last, so an answer from the team shows without opening the thread.
+         */
+        get: operations["listFeedback"];
+        put?: never;
+        /**
+         * Send feedback
+         * @description Sends the team a question, a problem met with the service or a suggestion, one subject per feedback. The team answers in the feedback's thread, which the reference names.
+         */
+        post: operations["reportFeedback"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/account/feedback/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read a feedback thread
+         * @description Returns a feedback this account sent, with the team's answers and the account's replies, oldest first. A reply from the team is signed by the team, never by a person.
+         */
+        get: operations["getFeedback"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/account/feedback/{id}/replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reply to a feedback
+         * @description Adds a reply to a feedback this account sent, and the feedback waits for the team again. Replies and new feedback share one limit per account.
+         */
+        post: operations["replyToFeedback"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/alerts": {
         parameters: {
             query?: never;
@@ -87,7 +151,7 @@ export interface paths {
         put?: never;
         /**
          * Create alert
-         * @description Create a new alert. The criteria tree combines and/or groups with sets of property filters. A rule that the alert's destination cannot carry, such as MERGED on an email destination, returns 422.
+         * @description Creates an alert from a criteria tree, which combines and/or groups of property filters. You can hold at most 5,000 alerts, enabled or disabled.
          */
         post: operations["createAlert"];
         delete?: never;
@@ -110,13 +174,13 @@ export interface paths {
         get: operations["getAlert"];
         /**
          * Update alert
-         * @description Update an existing alert. Only the fields present in the body change: omit a field to keep its stored value, or send a nullable field as null to clear it. Same criteria tree shape as POST. A body that names the rules or the destination returns 422 when a rule cannot be carried by the destination the alert will have, such as MERGED on an email destination. Any update that would leave the alert enabled with no destination of its own returns 422 when your account has no default destination, whether or not the update is what enabled it. Sending notificationDestination as null returns 422 whenever your account has no default destination, for a disabled alert too.
+         * @description Updates the fields you send: omit a field to keep it, or send a nullable field as null to clear it. The criteria tree has the same shape as on POST.
          */
         put: operations["updateAlert"];
         post?: never;
         /**
          * Delete an alert
-         * @description Delete an alert
+         * @description Deletes the alert and every watch of your watchlist filed under it, with their notification rules. A watch of the same property with no alert, or under another alert, is kept.
          */
         delete: operations["deleteAlert"];
         options?: never;
@@ -175,7 +239,7 @@ export interface paths {
         put?: never;
         /**
          * Estimate the volume of an alert
-         * @description Estimates the notifications an alert with these criteria would send per day and per hour once running, from the matching properties that arrived over the last 30 days. A newly saved alert also notifies, in its first days, the matching properties already on the market; this estimate leaves them out. A rough figure that counts new properties only. Not billed.
+         * @description Estimates the notifications per day and per hour that an alert with these criteria would send, from the matching properties of the last 30 days. Not billed.
          */
         post: operations["forecastAlert"];
         delete?: never;
@@ -192,8 +256,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get aggregated listing warehouse analytics
-         * @description Query immutable market warehouse data with filters, grouping, time buckets, and aggregate metrics.
+         * Get aggregated listing analytics
+         * @description Query listing market data with filters, grouping, time buckets, and aggregate metrics.
          */
         get: operations["getListingAnalytics"];
         put?: never;
@@ -253,13 +317,15 @@ export interface paths {
         };
         /**
          * List favorite properties
-         * @description List favorite properties
+         * @deprecated
+         * @description The properties you saved as favorites. Deprecated: use the watchlist (/watchlist) instead.
          */
         get: operations["listFavoriteProperties"];
         put?: never;
         /**
          * Create a favorite property
-         * @description Create a favorite property
+         * @deprecated
+         * @description Saves a property as a favorite. Deprecated: use the watchlist (/watchlist) instead.
          */
         post: operations["createFavoriteProperty"];
         delete?: never;
@@ -280,7 +346,8 @@ export interface paths {
         post?: never;
         /**
          * Delete a favorite property
-         * @description Delete a favorite property
+         * @deprecated
+         * @description Removes a property from your favorites. Deprecated: use the watchlist (/watchlist) instead.
          */
         delete: operations["deleteFavoriteProperty"];
         options?: never;
@@ -317,7 +384,7 @@ export interface paths {
         };
         /**
          * List the ancestors of an administrative division (breadcrumb / drill-up)
-         * @description Returns the parent chain of the given division up to the country root — for example a neighborhood, its arrondissement, commune, department, region and country. By default the division itself is excluded and the chain is ordered root first (country first). Use order=NODE_FIRST for immediate-parent first, and includeSelf=true to prepend the division for a ready-to-render breadcrumb.
+         * @description Returns the chain of divisions above the given one, up to its country: for example a neighborhood, its arrondissement, commune, department, region and country. By default the chain starts at the country and leaves out the division itself.
          */
         get: operations["listAdministrativeDivisionAncestors"];
         put?: never;
@@ -337,7 +404,7 @@ export interface paths {
         };
         /**
          * List the descendants of an administrative division, at any depth
-         * @description Returns every division below the given one, across intermediate levels, optionally filtered by type and bounded by maxDepth. maxDepth of 1 returns only the direct children. Use this to list, for example, every neighborhood of a city — including Paris, Lyon and Marseille, whose neighborhoods sit under an arrondissement. Set includeSelf=true to also return the division itself (its full scope: the division and everything below).
+         * @description Returns every division below the given one, at any depth, for example every neighborhood of a city. For Paris, Lyon and Marseille, this includes the neighborhoods under each arrondissement.
          */
         get: operations["listAdministrativeDivisionDescendants"];
         put?: never;
@@ -357,7 +424,7 @@ export interface paths {
         };
         /**
          * Get the boundary of an administrative division
-         * @description Returns the administrative boundary as GeoJSON, ready to draw on a map. The outline is simplified to a level of detail suited to the division size, so a large region stays a small response. Contours change only when location data is reimported, so the response can be cached by the client.
+         * @description Returns the boundary of the division as GeoJSON, simplified to suit the division size so that a large region stays a small response. The boundary rarely changes, so you can cache the response.
          */
         get: operations["getAdministrativeDivisionGeometry"];
         put?: never;
@@ -417,7 +484,7 @@ export interface paths {
         };
         /**
          * Get property
-         * @description Retrieve a single property by its id. If the property was merged into another, its old id still works: the response is the property it was merged into, with the old id in mergedFrom.
+         * @description Retrieve a single property by its id. The old id of a merged property still works: the response is the property it merged into, with the old id in mergedFrom.
          */
         get: operations["getProperty"];
         put?: never;
@@ -459,7 +526,7 @@ export interface paths {
         put?: never;
         /**
          * Resolve the address of a property
-         * @description Finds the exact postal address of a property from the data its listings carry: the energy certificate registry first, then the national address base around a precise location. Beta: the matching is being tuned and the confidence bands may move. A result is returned whatever the outcome; read the confidence before showing the address. EXACT and HIGH can be shown as the address, MEDIUM and LOW as a probable address, NONE means nothing was found. Covers properties located in France; other countries are refused.
+         * @description Finds the exact postal address of a property located in France. A result comes back whatever the outcome, so read the confidence before showing the address.
          */
         post: operations["resolvePropertyAddress"];
         delete?: never;
@@ -599,9 +666,101 @@ export interface paths {
         put?: never;
         /**
          * Search transactions
-         * @description Search closed real-estate transactions with optional filters (date, property type, price, location ids, and a GeoJSON polygon), cursor-paginated. Overlapping records from different sources are reconciled on the fly: a duplicate is suppressed and merged into the surviving row, which then carries a matched block. Filters are sent in the request body rather than the query string so a large geoshape polygon is not constrained by URL length.
+         * @description Searches closed real-estate transactions, filtered by date, property type, price, location ids or a GeoJSON polygon, with cursor pagination. A transaction reported by several sources is returned once, with a matched block.
          */
         post: operations["searchTransactions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/watchlist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List your watchlist
+         * @description Returns your watches, newest first. Each watch gives the id of its property; read the property through the property endpoints.
+         */
+        get: operations["listWatchlist"];
+        put?: never;
+        /**
+         * Watch a property
+         * @description Adds a property to your watchlist, which holds at most 10,000 watches. Without notificationConfig the watch is free and sends nothing; with it, each notification costs the same as an alert notification.
+         */
+        post: operations["createWatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/watchlist/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a watch
+         * @description One watch of your watchlist. A deleted watch, or one merged into another, returns 404.
+         */
+        get: operations["getWatch"];
+        /**
+         * Update a watch
+         * @description Updates the fields you send; the property never changes. If you move the watch with alertId to where you already watch the property, the two watches merge into the watch already there.
+         */
+        put: operations["updateWatch"];
+        post?: never;
+        /**
+         * Remove a watch
+         * @description Removes the property from your watchlist and stops its notifications.
+         */
+        delete: operations["deleteWatch"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/watchlist/{watchId}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the events of a watch
+         * @description Returns the events of a watch, newest first. Each event is one change of the watched property that a rule of the watch accepted.
+         */
+        get: operations["listWatchEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/watchlist/{watchId}/events/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get an event of a watch
+         * @description Returns one event of a watch of your watchlist.
+         */
+        get: operations["getWatchEvent"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -621,7 +780,7 @@ export interface webhooks {
         put?: never;
         /**
          * Alert event triggered
-         * @description Sent to your webhook URL when an alert event fires. Verify the HMAC signature (see headers below) and reply with a 2xx status; anything else is retried up to 4 times with exponential back-off. The same event may arrive more than once: use eventId as your idempotency key. The signing key is returned a single time, on the response that creates the first webhook destination of your account; rotate it from your dashboard.
+         * @description Sent to your webhook URL when an alert event fires. Verify the HMAC signature in the headers below, then reply with a 2xx status.
          */
         post: operations["alertEventWebhook"];
         delete?: never;
@@ -694,7 +853,7 @@ export interface components {
             centroid?: components["schemas"]["GeoJsonGeometry"] | null;
             /**
              * Format: uuid
-             * @description Public unique identifier (UUID).
+             * @description Unique id of the resource.
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              */
@@ -817,12 +976,7 @@ export interface components {
              */
             postalCodes?: string[];
         };
-        /**
-         * @description Contours of an administrative division, split out of the division resource (#44): the raw boundary of a
-         *     large region dominated that payload (seconds, megabytes), while most callers only need the metadata.
-         *     The boundary served here is the simplified copy precomputed at import, read as GeoJSON from the database
-         *     so no boundary is ever hydrated into PHP geometry objects.
-         */
+        /** @description Boundary of an administrative division, as GeoJSON. */
         AdministrativeDivisionGeometry: {
             /**
              * @description GeoJSON (RFC 7946) Polygon or MultiPolygon of the administrative boundary.
@@ -884,7 +1038,7 @@ export interface components {
             geometry?: components["schemas"]["GeoJsonGeometry"] | null;
             /**
              * Format: uuid
-             * @description Public unique identifier (UUID).
+             * @description Unique id of the resource.
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              */
@@ -1149,7 +1303,7 @@ export interface components {
             readonly signingKeyHint?: string | null;
             /**
              * Format: uuid
-             * @description Public unique identifier (UUID).
+             * @description Unique id of the resource.
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              */
@@ -1400,14 +1554,14 @@ export interface components {
             scope: "PROPERTY" | "LISTING";
             /**
              * Format: date-time
-             * @description Date this event was processed for delivery, null while it is still queued. An event still null 24 hours after it was created will not be sent. A processed event has no notification when the alert is no longer active, or when no delivery destination could be resolved, or when the destination cannot carry the event type. Events matching none of the alert notification rules are never listed here.
+             * @description Date this event was processed for delivery, null while it is still queued. An event still null 24 hours after it was created will not be sent. Among other cases, a processed event sends nothing if the alert is inactive or the destination cannot carry the event type. It also sends nothing when neither the alert nor your account has a destination. Events matching none of the alert notification rules are never listed here.
              * @example 2026-07-28T09:15:00+00:00
              * @example 2026-07-28T09:15:00+00:00
              */
             notifiedAt?: string | null;
             /**
              * Format: uuid
-             * @description Public unique identifier (UUID).
+             * @description Unique id of the resource.
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              */
@@ -1457,7 +1611,7 @@ export interface components {
                 scope: "PROPERTY" | "LISTING";
                 /**
                  * Format: date-time
-                 * @description Date this event was processed for delivery, null while it is still queued. An event still null 24 hours after it was created will not be sent. A processed event has no notification when the alert is no longer active, or when no delivery destination could be resolved, or when the destination cannot carry the event type. Events matching none of the alert notification rules are never listed here.
+                 * @description Date this event was processed for delivery, null while it is still queued. An event still null 24 hours after it was created will not be sent. Among other cases, a processed event sends nothing if the alert is inactive or the destination cannot carry the event type. It also sends nothing when neither the alert nor your account has a destination. Events matching none of the alert notification rules are never listed here.
                  * @example 2026-07-28T09:15:00+00:00
                  * @example 2026-07-28T09:15:00+00:00
                  */
@@ -1530,10 +1684,7 @@ export interface components {
                 };
             };
         };
-        /**
-         * @description How many new matches alert criteria would have sent over the last days, so a client can size an alert
-         *     before saving it. Computed on every call; writes nothing and is not billed.
-         */
+        /** @description Estimated number of notifications an alert with given criteria would send. */
         AlertForecast: {
             /**
              * @description Number of whole days the estimate is computed over.
@@ -1582,7 +1733,7 @@ export interface components {
         };
         AlertNotificationRule: {
             /**
-             * @description Which event notifies. NEW_MATCH: the subject enters your search perimeter. PRICE_CHANGE: its price changes. OTHER_CHANGE: another attribute changes. EXPIRED: it leaves the market. REACTIVATED: it returns to the market, also when you were never told about it, so subscribe to both NEW_MATCH and REACTIVATED to hear of every subject entering your search. MERGED: a property you were told about turned out to be the same as another one and was merged into it; the event describes the property it was merged into, and is available for scope PROPERTY only and for alerts delivered by webhook only: an alert whose destination is an email address cannot subscribe to it. An event type with no rule never notifies, so add a rule for every event you want to receive. OTHER_CHANGE covers every watched attribute except how precisely we placed the property: a coordinate moving inside the same commune is not a change to the advert.
+             * @description Which event notifies. NEW_MATCH: the subject enters your search perimeter. PRICE_CHANGE: its price changes. OTHER_CHANGE: another attribute changes. EXPIRED: it leaves the market. REACTIVATED: it returns to the market, also when you were never told about it. Subscribe to both NEW_MATCH and REACTIVATED to hear of every subject entering your search. MERGED: a property you were told about is the same as another one, and merged into it. The event describes the property it merged into. MERGED exists at scope PROPERTY only, and only for an alert delivered by webhook. An event type with no rule never notifies, so add a rule for every event you want to receive. OTHER_CHANGE ignores a change of the coordinates or their accuracy alone; a change of address, city, district or neighborhood notifies.
              * @example PRICE_CHANGE
              * @example PRICE_CHANGE
              * @enum {string|null}
@@ -1596,7 +1747,7 @@ export interface components {
              * @enum {string}
              */
             scope: "PROPERTY" | "LISTING";
-            /** @description Only for eventType PRICE_CHANGE: the signed variation windows that will trigger a notification, in percent — a drop is negative. A movement notifies when it falls in any one of them. Examples: a drop of at least 5% is one window with lte -5; a move of 5% either way is two windows, lte -5 and gte 5; a drop between 20% and 40% is one window with gte -40 and lte -20. Omit, or send an empty list, for every price change. */
+            /** @description Only for eventType PRICE_CHANGE: the signed variation windows that will trigger a notification, in percent — a drop is negative. A movement notifies when it falls in any one of them. A drop of at least 5% is one window: lte -5. A move of 5% either way is two windows: lte -5 and gte 5. A drop between 20% and 40% is one window: gte -40 and lte -20. Omit, or send an empty list, for every price change. A price movement is measured from a reference price, which is not always the previous price. */
             variationPercent?: components["schemas"]["SignedFloatRange"][];
         };
         AlertVolumeRange: {
@@ -1900,7 +2051,7 @@ export interface components {
              * @example search
              * @enum {string}
              */
-            routeType?: "search" | "analytics" | "admin" | "mcp" | "other";
+            routeType?: "search" | "analytics" | "mcp" | "other";
             /**
              * @description Number of API calls made to this route over the period.
              * @example 26310
@@ -1914,7 +2065,7 @@ export interface components {
              */
             results?: number;
             /**
-             * @description Credits this route cost over the period. Absent when your plan does not charge credits per call, and when the report is filtered by API key or channel. A route whose calls fall into more than one category carries the whole cost on its first row and zero on the others, so the column still adds up to the total. A row showing no calls is a charge posted in this period for a call made before it.
+             * @description Credits this route cost over the period. Absent when your plan does not charge credits per call, and when the report is filtered by API key or channel. A route with calls in several categories carries the whole cost on its first row and zero on the others. The column still adds up to the total. A row showing no calls is a charge posted in this period for a call made before it.
              * @example 26310
              * @example 26310
              */
@@ -2016,7 +2167,7 @@ export interface components {
              * @example search
              * @enum {string|null}
              */
-            routeType?: "search" | "analytics" | "admin" | "mcp" | "other" | null;
+            routeType?: "search" | "analytics" | "mcp" | "other" | null;
             /**
              * @description Channel the calls were issued through. Set when groupBy is channel.
              * @example DIRECT
@@ -2043,7 +2194,7 @@ export interface components {
              */
             results?: number;
             /**
-             * @description Credits these calls cost over the period. Absent when your plan does not charge credits per call, and when the report is filtered by API key or channel, because a charge is recorded against the account and not against either.
+             * @description Credits these calls cost over the period. Absent when your plan does not charge credits per call. Also absent when the report is filtered by API key or channel, because a charge belongs to the account and not to either.
              * @example 48230
              * @example 48230
              */
@@ -2055,7 +2206,7 @@ export interface components {
         };
         AreaSection: {
             /**
-             * @description Headline surface for the property. Per-dimension value most listings report, surfaces within 2 % counting as one (recency tie-break, largest when no two listings agree): living, total, terrace, balcony, garden, basement, parking, land. displayed is the headline surface — indoor living, fallback to indoor total.
+             * @description Headline surface of the property: its living area, or its total indoor area when the living area is unknown.
              * @example 56
              * @example 56
              */
@@ -2078,13 +2229,13 @@ export interface components {
         };
         BodySection: {
             /**
-             * @description Canonical listing title. Canonical title/description: longest text in the largest hash-cluster of normalized texts across listings; recency tie-break. Sparse per-listing variants only when a listing's text doesn't match the canonical hash.
+             * @description Title of the property.
              * @example Beautiful flat in Paris
              * @example Beautiful flat in Paris
              */
             title?: string | null;
             /**
-             * @description Canonical listing description. Canonical title/description: longest text in the largest hash-cluster of normalized texts across listings; recency tie-break. Sparse per-listing variants only when a listing's text doesn't match the canonical hash.
+             * @description Description of the property.
              * @example Renovated flat on a quiet street, close to transit and shops.
              * @example Renovated flat on a quiet street, close to transit and shops.
              */
@@ -2112,7 +2263,7 @@ export interface components {
              */
             renovationYear?: number | null;
             /**
-             * @description Building construction type (Haussmannian, modern, …). Most-frequent + recency tie-break.
+             * @description Building construction type (Haussmannian, modern, …).
              * @example HAUSSMANNIAN
              * @example HAUSSMANNIAN
              * @enum {string|null}
@@ -2149,7 +2300,7 @@ export interface components {
              * @example DISPLAYED_PRICE
              * @enum {string|null}
              */
-            attribute?: "DISPLAYED_PRICE" | "DISPLAYED_AREA" | "DESCRIPTION" | "TITLE" | "FEATURES" | "ROOMS" | "BEDROOMS" | "ADDRESS" | "GEO_POINT" | "CITY" | "DISTRICT" | "NEIGHBORHOOD" | "LOCATION_ACCURACY" | "PICTURES" | "MARKET_PRESENCE" | null;
+            attribute?: "DISPLAYED_PRICE" | "DISPLAYED_AREA" | "DESCRIPTION" | "TITLE" | "FEATURES" | "ROOMS" | "BEDROOMS" | "ADDRESS" | "GEO_POINT" | "CITY" | "DISTRICT" | "NEIGHBORHOOD" | "LOCATION_ACCURACY" | "PICTURES" | "MARKET_PRESENCE" | "LINK" | null;
             /**
              * @description When the change occurred (ISO 8601).
              * @default
@@ -2211,7 +2362,7 @@ export interface components {
              * @enum {string|null}
              */
             frequency?: "WEEKLY" | "MONTHLY" | "YEARLY" | null;
-            /** @description Per-category breakdown deduplicated across listings. */
+            /** @description Per-category breakdown deduplicated across the listings the price is taken from. */
             details?: components["schemas"]["Pricing.ChargeDetail"][];
         };
         Condominium: {
@@ -2235,7 +2386,7 @@ export interface components {
              * @enum {string|null}
              */
             frequency?: "WEEKLY" | "MONTHLY" | "YEARLY" | null;
-            /** @description Per-category breakdown deduplicated across listings. */
+            /** @description Per-category breakdown deduplicated across the listings the price is taken from. */
             breakdown?: components["schemas"]["CondominiumFee"][];
         };
         CondominiumFee: {
@@ -2477,13 +2628,13 @@ export interface components {
              */
             isDefault: boolean;
             /**
-             * @description Circuit breaker status: active or suspended
+             * @description SUSPENDED after repeated failed deliveries: events are held, up to a limit per destination, and sent when the destination recovers. ACTIVE otherwise.
              * @default ACTIVE
              * @enum {string}
              */
             readonly status: "ACTIVE" | "SUSPENDED";
             /**
-             * @description HMAC signing key for webhook deliveries. Returned a single time: on the response of the POST that creates the first webhook destination of your account (it is not returned for later destinations and cannot be retrieved again — store it securely). Rotate it from your dashboard.
+             * @description HMAC signing key for webhook deliveries. It is returned once, in the response that creates the first webhook destination of your account. Store it securely: you cannot read it again, and later destinations do not return it. Rotate it from your dashboard.
              * @example whsec_abc123...
              * @example whsec_abc123...
              */
@@ -2496,7 +2647,7 @@ export interface components {
             readonly signingKeyHint?: string | null;
             /**
              * Format: uuid
-             * @description Public unique identifier (UUID).
+             * @description Unique id of the resource.
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              */
@@ -2542,13 +2693,13 @@ export interface components {
                  */
                 isDefault: boolean;
                 /**
-                 * @description Circuit breaker status: active or suspended
+                 * @description SUSPENDED after repeated failed deliveries: events are held, up to a limit per destination, and sent when the destination recovers. ACTIVE otherwise.
                  * @default ACTIVE
                  * @enum {string}
                  */
                 readonly status: "ACTIVE" | "SUSPENDED";
                 /**
-                 * @description HMAC signing key for webhook deliveries. Returned a single time: on the response of the POST that creates the first webhook destination of your account (it is not returned for later destinations and cannot be retrieved again — store it securely). Rotate it from your dashboard.
+                 * @description HMAC signing key for webhook deliveries. It is returned once, in the response that creates the first webhook destination of your account. Store it securely: you cannot read it again, and later destinations do not return it. Rotate it from your dashboard.
                  * @example whsec_abc123...
                  * @example whsec_abc123...
                  */
@@ -2618,7 +2769,7 @@ export interface components {
             readonly lastErrorMessage?: string | null;
             /**
              * Format: uuid
-             * @description Public unique identifier (UUID).
+             * @description Unique id of the resource.
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              */
@@ -2706,6 +2857,7 @@ export interface components {
                 readonly updatedAt?: string | null;
             };
         };
+        /** @deprecated */
         FavoriteProperty: {
             /**
              * Format: uuid
@@ -2716,7 +2868,7 @@ export interface components {
             propertyId: string | null;
             /**
              * Format: uuid
-             * @description Public unique identifier (UUID).
+             * @description Unique id of the resource.
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              */
@@ -2742,6 +2894,441 @@ export interface components {
                  */
                 propertyId: string | null;
             };
+        };
+        /** @description A question, problem report or suggestion sent to the Stream Estate team, which answers in the same thread. */
+        Feedback: {
+            /**
+             * @description Feedback id.
+             * @example 0193b8c2-7e4a-7c3a-9f1d-2b6e5a4c8d10
+             * @example 0193b8c2-7e4a-7c3a-9f1d-2b6e5a4c8d10
+             */
+            id?: string;
+            /**
+             * @description Short name of the feedback, to quote when talking to the team.
+             * @example K7-4M
+             * @example K7-4M
+             */
+            reference?: string | null;
+            /**
+             * @description Where the feedback stands: NEW waits for the team, HANDLED is answered, CLOSED takes no more replies (send a new feedback instead).
+             * @example NEW
+             * @example NEW
+             * @enum {string|null}
+             */
+            status?: "NEW" | "HANDLED" | "CLOSED" | null;
+            /**
+             * Format: date-time
+             * @description When the feedback was sent.
+             * @example 2026-11-24T09:00:00+00:00
+             * @example 2026-11-24T09:00:00+00:00
+             */
+            createdAt?: string | null;
+        };
+        /** @description A question, problem report or suggestion sent to the Stream Estate team, which answers in the same thread. */
+        "Feedback.FeedbackInput": {
+            /**
+             * @description What happened, and what was expected instead.
+             * @default
+             * @example create_alert refused an email destination: "email delivery isn't enabled on your account". Expected the alert to be created.
+             * @example create_alert refused an email destination: "email delivery isn't enabled on your account". Expected the alert to be created.
+             */
+            message: string;
+            /**
+             * @description What the feedback is about, such as the name of the tool or the page concerned.
+             * @example create_alert
+             * @example create_alert
+             */
+            subject?: string | null;
+            /**
+             * @description A change the sender suggests, if any.
+             * @example List the allowed delivery channels in the error message.
+             * @example List the allowed delivery channels in the error message.
+             */
+            proposedFix?: string | null;
+        };
+        "Feedback.FeedbackInput.jsonapi": {
+            /**
+             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+             */
+            id?: string;
+            /**
+             * @example Feedback.Feedback
+             * @example Feedback.Feedback
+             */
+            type: string;
+            attributes?: {
+                /**
+                 * @description What happened, and what was expected instead.
+                 * @default
+                 * @example create_alert refused an email destination: "email delivery isn't enabled on your account". Expected the alert to be created.
+                 * @example create_alert refused an email destination: "email delivery isn't enabled on your account". Expected the alert to be created.
+                 */
+                message: string;
+                /**
+                 * @description What the feedback is about, such as the name of the tool or the page concerned.
+                 * @example create_alert
+                 * @example create_alert
+                 */
+                subject?: string | null;
+                /**
+                 * @description A change the sender suggests, if any.
+                 * @example List the allowed delivery channels in the error message.
+                 * @example List the allowed delivery channels in the error message.
+                 */
+                proposedFix?: string | null;
+            };
+        };
+        "Feedback.jsonapi": {
+            /**
+             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+             */
+            id: string;
+            /**
+             * @example Feedback
+             * @example Feedback
+             */
+            type: string;
+            attributes?: {
+                /**
+                 * @description Short name of the feedback, to quote when talking to the team.
+                 * @example K7-4M
+                 * @example K7-4M
+                 */
+                reference?: string | null;
+                /**
+                 * @description Where the feedback stands: NEW waits for the team, HANDLED is answered, CLOSED takes no more replies (send a new feedback instead).
+                 * @example NEW
+                 * @example NEW
+                 * @enum {string|null}
+                 */
+                status?: "NEW" | "HANDLED" | "CLOSED" | null;
+                /**
+                 * Format: date-time
+                 * @description When the feedback was sent.
+                 * @example 2026-11-24T09:00:00+00:00
+                 * @example 2026-11-24T09:00:00+00:00
+                 */
+                createdAt?: string | null;
+            };
+        };
+        /** @description A reply the sender of a feedback writes in its thread. */
+        FeedbackReply: {
+            /**
+             * @description Reply id.
+             * @example 0193b8c2-7e4a-7c3a-9f1d-2b6e5a4c8d12
+             * @example 0193b8c2-7e4a-7c3a-9f1d-2b6e5a4c8d12
+             */
+            id?: string;
+            /**
+             * @description Id of the feedback the reply belongs to.
+             * @example 0193b8c2-7e4a-7c3a-9f1d-2b6e5a4c8d10
+             * @example 0193b8c2-7e4a-7c3a-9f1d-2b6e5a4c8d10
+             */
+            feedbackId?: string;
+            /**
+             * @description Who wrote the reply: CUSTOMER for this account.
+             * @example CUSTOMER
+             * @example CUSTOMER
+             * @enum {string}
+             */
+            author?: "CUSTOMER" | "TEAM";
+            /**
+             * @description The reply's text.
+             * @example Great, an Excel export would help too.
+             * @example Great, an Excel export would help too.
+             */
+            message?: string;
+            /**
+             * Format: date-time
+             * @description When the reply was written.
+             * @example 2026-11-25T11:00:00+00:00
+             * @example 2026-11-25T11:00:00+00:00
+             */
+            createdAt?: string | null;
+        };
+        /** @description A reply the sender of a feedback writes in its thread. */
+        "FeedbackReply.FeedbackReplyInput": {
+            /**
+             * @description The reply's text.
+             * @default
+             * @example Great, an Excel export would help too.
+             * @example Great, an Excel export would help too.
+             */
+            message: string;
+        };
+        "FeedbackReply.FeedbackReplyInput.jsonapi": {
+            /**
+             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+             */
+            id?: string;
+            /**
+             * @example FeedbackReply.FeedbackReply
+             * @example FeedbackReply.FeedbackReply
+             */
+            type: string;
+            attributes?: {
+                /**
+                 * @description The reply's text.
+                 * @default
+                 * @example Great, an Excel export would help too.
+                 * @example Great, an Excel export would help too.
+                 */
+                message: string;
+            };
+        };
+        "FeedbackReply.jsonapi": {
+            /**
+             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+             */
+            id: string;
+            /**
+             * @example FeedbackReply
+             * @example FeedbackReply
+             */
+            type: string;
+            attributes?: {
+                /**
+                 * @description Id of the feedback the reply belongs to.
+                 * @example 0193b8c2-7e4a-7c3a-9f1d-2b6e5a4c8d10
+                 * @example 0193b8c2-7e4a-7c3a-9f1d-2b6e5a4c8d10
+                 */
+                feedbackId?: string;
+                /**
+                 * @description Who wrote the reply: CUSTOMER for this account.
+                 * @example CUSTOMER
+                 * @example CUSTOMER
+                 * @enum {string}
+                 */
+                author?: "CUSTOMER" | "TEAM";
+                /**
+                 * @description The reply's text.
+                 * @example Great, an Excel export would help too.
+                 * @example Great, an Excel export would help too.
+                 */
+                message?: string;
+                /**
+                 * Format: date-time
+                 * @description When the reply was written.
+                 * @example 2026-11-25T11:00:00+00:00
+                 * @example 2026-11-25T11:00:00+00:00
+                 */
+                createdAt?: string | null;
+            };
+        };
+        /** @description Where a feedback thread this account opened stands, and who wrote last. */
+        FeedbackSummary: {
+            /**
+             * @description Feedback id.
+             * @example 0193b8c2-7e4a-7c3a-9f1d-2b6e5a4c8d10
+             * @example 0193b8c2-7e4a-7c3a-9f1d-2b6e5a4c8d10
+             */
+            id?: string;
+            /**
+             * @description Short name of the feedback, to quote when talking to the team.
+             * @example K7-4M
+             * @example K7-4M
+             */
+            reference?: string | null;
+            /**
+             * @description What the feedback is about, if the sender said.
+             * @example Export
+             * @example Export
+             */
+            subject?: string | null;
+            /**
+             * @description The message that opened the feedback.
+             * @default
+             * @example Could you add a CSV export of the search results?
+             * @example Could you add a CSV export of the search results?
+             */
+            message: string;
+            /**
+             * @description Where the feedback stands: NEW waits for the team, HANDLED is answered, CLOSED takes no more replies (send a new feedback instead).
+             * @example HANDLED
+             * @example HANDLED
+             * @enum {string|null}
+             */
+            status?: "NEW" | "HANDLED" | "CLOSED" | null;
+            /**
+             * Format: date-time
+             * @description When the feedback was sent.
+             * @example 2026-11-24T09:00:00+00:00
+             * @example 2026-11-24T09:00:00+00:00
+             */
+            createdAt?: string | null;
+            /**
+             * Format: date-time
+             * @description When the team closed the feedback; null while it is open.
+             * @example 2026-11-26T09:00:00+00:00
+             * @example 2026-11-26T09:00:00+00:00
+             */
+            closedAt?: ((string | null) | null) | null;
+            /**
+             * Format: date-time
+             * @description When the last message of the thread was written, the opening message included.
+             * @example 2026-11-25T10:00:00+00:00
+             * @example 2026-11-25T10:00:00+00:00
+             */
+            lastMessageAt?: string | null;
+            /**
+             * @description Who wrote the last message of the thread: CUSTOMER for this account, TEAM for the Stream Estate team.
+             * @example TEAM
+             * @example TEAM
+             * @enum {string|null}
+             */
+            lastAuthor?: "CUSTOMER" | "TEAM" | null;
+        };
+        /** @description A feedback with the answers of the Stream Estate team and the sender's replies. */
+        FeedbackThread: {
+            /**
+             * @description Short name of the feedback, to quote when talking to the team.
+             * @example K7-4M
+             * @example K7-4M
+             */
+            reference?: string | null;
+            /**
+             * @description What the feedback is about, if the sender said.
+             * @example Export
+             * @example Export
+             */
+            subject?: string | null;
+            /**
+             * @description The message that opened the feedback.
+             * @default
+             * @example Could you add a CSV export of the search results?
+             * @example Could you add a CSV export of the search results?
+             */
+            message: string;
+            /**
+             * @description A change the sender suggested, if any.
+             * @example Add an export button above the results.
+             * @example Add an export button above the results.
+             */
+            proposedFix?: ((string | null) | null) | null;
+            /**
+             * @description Where the feedback stands: NEW waits for the team, HANDLED is answered, CLOSED takes no more replies (send a new feedback instead).
+             * @example HANDLED
+             * @example HANDLED
+             * @enum {string|null}
+             */
+            status?: "NEW" | "HANDLED" | "CLOSED" | null;
+            /**
+             * Format: date-time
+             * @description When the feedback was sent.
+             * @example 2026-11-24T09:00:00+00:00
+             * @example 2026-11-24T09:00:00+00:00
+             */
+            createdAt?: string | null;
+            /**
+             * Format: date-time
+             * @description When the team closed the feedback; null while it is open.
+             * @example 2026-11-26T09:00:00+00:00
+             * @example 2026-11-26T09:00:00+00:00
+             */
+            closedAt?: ((string | null) | null) | null;
+            /** @description The replies under the opening message, oldest first. */
+            replies?: components["schemas"]["FeedbackThreadReply"][];
+            /**
+             * Format: uuid
+             * @description Unique id of the resource.
+             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+             */
+            readonly id?: string;
+        };
+        "FeedbackThread.jsonapi": {
+            /**
+             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+             */
+            id: string;
+            /**
+             * @example FeedbackThread
+             * @example FeedbackThread
+             */
+            type: string;
+            attributes?: {
+                /**
+                 * @description Short name of the feedback, to quote when talking to the team.
+                 * @example K7-4M
+                 * @example K7-4M
+                 */
+                reference?: string | null;
+                /**
+                 * @description What the feedback is about, if the sender said.
+                 * @example Export
+                 * @example Export
+                 */
+                subject?: string | null;
+                /**
+                 * @description The message that opened the feedback.
+                 * @default
+                 * @example Could you add a CSV export of the search results?
+                 * @example Could you add a CSV export of the search results?
+                 */
+                message: string;
+                /**
+                 * @description A change the sender suggested, if any.
+                 * @example Add an export button above the results.
+                 * @example Add an export button above the results.
+                 */
+                proposedFix?: ((string | null) | null) | null;
+                /**
+                 * @description Where the feedback stands: NEW waits for the team, HANDLED is answered, CLOSED takes no more replies (send a new feedback instead).
+                 * @example HANDLED
+                 * @example HANDLED
+                 * @enum {string|null}
+                 */
+                status?: "NEW" | "HANDLED" | "CLOSED" | null;
+                /**
+                 * Format: date-time
+                 * @description When the feedback was sent.
+                 * @example 2026-11-24T09:00:00+00:00
+                 * @example 2026-11-24T09:00:00+00:00
+                 */
+                createdAt?: string | null;
+                /**
+                 * Format: date-time
+                 * @description When the team closed the feedback; null while it is open.
+                 * @example 2026-11-26T09:00:00+00:00
+                 * @example 2026-11-26T09:00:00+00:00
+                 */
+                closedAt?: ((string | null) | null) | null;
+                /** @description The replies under the opening message, oldest first. */
+                replies?: components["schemas"]["FeedbackThreadReply"][];
+            };
+        };
+        FeedbackThreadReply: {
+            /**
+             * @description Reply id.
+             * @example 0193b8c2-7e4a-7c3a-9f1d-2b6e5a4c8d11
+             * @example 0193b8c2-7e4a-7c3a-9f1d-2b6e5a4c8d11
+             */
+            id?: string;
+            /**
+             * @description Who wrote the reply: CUSTOMER for this account, TEAM for the Stream Estate team.
+             * @example TEAM
+             * @example TEAM
+             * @enum {string}
+             */
+            author?: "CUSTOMER" | "TEAM";
+            /**
+             * @description The reply's text.
+             * @example Thanks, the export is on our roadmap.
+             * @example Thanks, the export is on our roadmap.
+             */
+            message?: string;
+            /**
+             * Format: date-time
+             * @description When the reply was written.
+             * @example 2026-11-25T10:00:00+00:00
+             * @example 2026-11-25T10:00:00+00:00
+             */
+            createdAt?: string | null;
         };
         GeoJsonGeometry: {
             /**
@@ -3109,26 +3696,26 @@ export interface components {
              */
             lastSeenAt?: string | null;
             /**
-             * @description Variant title, present only when it diverges from property.body.title (different normalized hash).
+             * @description Title of this listing, present only when it differs from property.body.title.
              * @example Bright 3-room apartment with balcony
              * @example Bright 3-room apartment with balcony
              */
             title?: string | null;
             /**
-             * @description Variant description, present only when it diverges from property.body.description (different normalized hash).
+             * @description Description of this listing, present only when it differs from property.body.description.
              * @example Renovated flat on a quiet street, close to transit and shops.
              * @example Renovated flat on a quiet street, close to transit and shops.
              */
             description?: string | null;
             /**
-             * @description Crawl creation date (ISO 8601).
+             * @description Date the listing was first recorded by Stream Estate (ISO 8601).
              * @default
              * @example 2026-04-15T09:05:00+00:00
              * @example 2026-04-15T09:05:00+00:00
              */
             createdAt: string;
             /**
-             * @description Crawl last-update date (ISO 8601).
+             * @description Date the listing was last updated by Stream Estate (ISO 8601).
              * @default
              * @example 2026-05-12T08:30:00+00:00
              * @example 2026-05-12T08:30:00+00:00
@@ -3339,7 +3926,7 @@ export interface components {
             /** @description Source-side marketing signals (favorite count, urgent/boosted/highlighted flags). */
             marketing?: components["schemas"]["ListingMarketing"] | null;
         };
-        /** @description API Platform resource for location autocomplete. */
+        /** @description Location suggestions for a search query: administrative divisions such as municipalities, departments or regions. */
         "LocationAutocomplete.LocationSuggestion": {
             /**
              * @description Human-readable display name.
@@ -3425,7 +4012,7 @@ export interface components {
             };
             /**
              * Format: uuid
-             * @description Public unique identifier (UUID).
+             * @description Unique id of the resource.
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              */
@@ -3435,14 +4022,14 @@ export interface components {
             /** @description GeoJSON (RFC 7946) point. null when no coordinates are known. */
             geometry?: components["schemas"]["GeoJsonGeometry"] | null;
             /**
-             * @description Localization accuracy of the coordinates.
+             * @description How precise geometry is. PRECISE (house number) and STREET: the advert's own point, at the level its source declares, not verified by us. NEIGHBORHOOD, DISTRICT, CITY: the centre of that area. UNKNOWN: no level is known. When geometry is null, the level is the one the advert declares.
              * @example NEIGHBORHOOD
              * @example NEIGHBORHOOD
              * @enum {string|null}
              */
             accuracy?: "PRECISE" | "STREET" | "CITY" | "UNKNOWN" | "NEIGHBORHOOD" | "DISTRICT" | null;
             /**
-             * @description Free-form street address (canonical listing).
+             * @description Free-form street address of the property.
              * @example 10 rue Eugène Sue
              * @example 10 rue Eugène Sue
              */
@@ -3460,6 +4047,21 @@ export interface components {
             neighborhood?: components["schemas"]["AdministrativeDivisionReference"] | null;
             /** @description Sub-neighborhood-level division (e.g. IRIS in France) when known. */
             subNeighborhood?: components["schemas"]["AdministrativeDivisionReference"] | null;
+        };
+        NotificationDestination: {
+            /**
+             * Format: iri-reference
+             * @description Existing event destination to link. Provide only one destination input.
+             * @example /account/event-destinations/01926b8a-5d2c-7b1e-8a4f-9c3d2e1b7a05
+             * @example /account/event-destinations/01926b8a-5d2c-7b1e-8a4f-9c3d2e1b7a05
+             */
+            eventDestination?: string | null;
+            /**
+             * @description Webhook URL; creates or reuses a webhook destination. Provide only one destination input.
+             * @example https://your-server.com/webhooks/alerts
+             * @example https://your-server.com/webhooks/alerts
+             */
+            webhookUrl?: string | null;
         };
         OutdoorArea: {
             /**
@@ -3628,13 +4230,13 @@ export interface components {
         };
         PricingSection: {
             /**
-             * @description Canonical displayed price. Headline price (most frequent, recency tie-break) plus full sale/rental fee breakdowns. Each fee is the one most listings report (recency tie-break); breakdown arrays deduplicated by (type, amount).
+             * @description Displayed price of the property, taken from its listings still online, or from the listings online last when none is. Listings whose price is incoherent with the local market are left out, unless all are.
              * @example 400000
              * @example 400000
              */
             displayed?: number | null;
             /**
-             * @description Majority currency across listings.
+             * @description Majority currency across the listings the price is taken from.
              * @example EUR
              * @example EUR
              * @enum {string|null}
@@ -3645,10 +4247,7 @@ export interface components {
             /** @description Full rental-side pricing tree (only emitted when transaction.type is RENT). */
             rental?: components["schemas"]["Pricing.RentalPricing"] | null;
         };
-        /**
-         * @description Beta. Resolves the exact postal address of a property from what its listings carry, through an
-         *     ordered chain of sources per country. France only for now.
-         */
+        /** @description Exact postal address of a property, with a confidence level. */
         PropertyAddressResolution: {
             /**
              * @description How sure the resolution is. EXACT: the certificate reference was found in the registry. HIGH: a certificate matches the characteristics and a coincidence is unlikely. MEDIUM and LOW: a probable address. NONE: no address; address and method are null.
@@ -3963,7 +4562,7 @@ export interface components {
              * @example 019dedb1-fdf4-714c-8392-5b9cfd63cde3
              */
             id: string;
-            /** @description Aggregated canonical view of the property (carries the property timestamps). */
+            /** @description Aggregated view of the property, built from its listings, with the property timestamps. */
             property?: components["schemas"]["PropertySection"];
             /** @description Deduplicated publishers across all listings of the property. */
             publishers?: components["schemas"]["PublisherSection"][];
@@ -3982,57 +4581,57 @@ export interface components {
         };
         PropertySection: {
             /**
-             * @description Crawl creation date (ISO 8601).
+             * @description Date the property was first recorded by Stream Estate (ISO 8601).
              * @default
              * @example 2025-01-15T10:30:00+00:00
              * @example 2025-01-15T10:30:00+00:00
              */
             createdAt: string;
             /**
-             * @description Crawl last-update date (ISO 8601).
+             * @description Date the property was last updated by Stream Estate (ISO 8601).
              * @default
              * @example 2025-06-15T12:00:00+00:00
              * @example 2025-06-15T12:00:00+00:00
              */
             updatedAt: string;
             /**
-             * @description True when every listing of this property is no longer online. Expired properties are hidden from search results unless explicitly requested.
+             * @description True when none of this property's listings is online, including a property that holds none. Expired properties are hidden from search results unless the search filters on the listings' expiry date.
              * @default false
              * @example false
              * @example false
              */
             expired: boolean;
             /**
-             * @description Property type. Most frequent property type across listings; ties resolved by the most recently created listing.
+             * @description Property type.
              * @example FLAT
              * @example FLAT
              * @enum {string|null}
              */
             propertyType?: "FLAT" | "HOUSE" | "BUILDING" | "PARKING" | "OFFICE" | "LAND" | "SHOP" | "COMMERCIAL_PREMISES" | null;
             /**
-             * @description Construction status of the property. Most frequent construction status across listings; ties resolved by the most recently created listing.
+             * @description Construction status of the property.
              * @example OLD
              * @example OLD
              * @enum {string|null}
              */
             constructionStatus?: "OLD" | "NEW" | "UNDER_CONSTRUCTION" | null;
-            /** @description Transaction summary (type, status, mandate, saleType, availableAt). Bundles transaction type (most frequent), status (strongest by precedence), saleType (most-frequent + recency) and availableAt (most recent). */
+            /** @description Transaction summary (type, status, mandate, saleType, availableAt). */
             transaction?: components["schemas"]["TransactionSection"] | null;
-            /** @description Aggregated area breakdown — headline displayed surface plus indoor / outdoor / annexes / land sub-sections. Per-dimension value most listings report, surfaces within 2 % counting as one (recency tie-break, largest when no two listings agree): living, total, terrace, balcony, garden, basement, parking, land. displayed is the headline surface — indoor living, fallback to indoor total. */
+            /** @description Area breakdown: headline displayed surface plus indoor, outdoor, annexes and land sub-sections. */
             area?: components["schemas"]["AreaSection"] | null;
-            /** @description Unit-level facets (counters, floor flags, condition, orientation, feature booleans, parking). Counters take the value most listings report (recency tie-break, max when no two listings agree), logical OR for booleans, union for orientation, most-frequent + recency tie-break for condition. */
+            /** @description Unit-level facets (counters, floor flags, condition, orientation, feature booleans, parking). */
             unit?: components["schemas"]["UnitSection"] | null;
-            /** @description Building-level facets (construction year, condition, floors, legal status). Value most listings report for constructionYear / renovationYear / floors / numberOfLots (recency tie-break; min for constructionYear and max for the others when no two listings agree), most-frequent + recency for constructionType / condition / energy, logical OR for legalStatus.underLegalProceedings. */
+            /** @description Building-level facets (construction year, condition, floors, legal status). */
             building?: components["schemas"]["BuildingSection"] | null;
-            /** @description Residence-level amenities (elevator, pool, caretaker, parking facility, connectivity). Logical OR for boolean amenities, most-frequent + recency for parking.type, value most listings report for parking.spaces (recency tie-break, max when no two listings agree), deduplicated union for connectivity. */
+            /** @description Residence-level amenities (elevator, pool, caretaker, parking facility, connectivity). */
             amenities?: components["schemas"]["AmenitiesSection"] | null;
-            /** @description Canonical body (title + description). Canonical title/description: longest text in the largest hash-cluster of normalized texts across listings; recency tie-break. Sparse per-listing variants only when a listing's text doesn't match the canonical hash. */
+            /** @description Title and description of the property. */
             body?: components["schemas"]["BodySection"] | null;
-            /** @description Pricing summary. Headline price (most frequent, recency tie-break) plus full sale/rental fee breakdowns. Each fee is the one most listings report (recency tie-break); breakdown arrays deduplicated by (type, amount). */
+            /** @description Pricing summary: headline price plus sale and rental fee breakdowns. */
             pricing?: components["schemas"]["PricingSection"] | null;
-            /** @description Location summary (geometry + administrative slots). Location built from the most precisely localized listing. Coordinates are the listing geo-point when accuracy is PRECISE or STREET, otherwise the centroid of the deepest qualified administrative division. The administrativeDivisions list reflects that division's root→leaf hierarchy. */
+            /** @description Location summary (geometry and administrative divisions). Coordinates are the property's own point when accuracy is PRECISE or STREET, otherwise the centre of the smallest known administrative division. */
             location?: components["schemas"]["LocationSection"] | null;
-            /** @description Deduplicated pictures across all listings of the property. Union of all listings' pictures, collapsed via perceptual-hash Hamming distance (≤ 10 bits). Canonical per cluster: lowest position, then earliest createdAt. */
+            /** @description Pictures of the property, gathered from all its listings, each picture once. */
             pictures?: components["schemas"]["Listing.Picture"][];
             /** @description Recent attribute changes across the property listings (price drops, area changes, update markers), newest first. */
             changes?: components["schemas"]["ChangeSection"][];
@@ -4066,10 +4665,7 @@ export interface components {
              */
             paidBy?: "BUYER" | "SELLER" | "OWNER" | "TENANT" | null;
         };
-        /**
-         * @description Points at the property a listing URL belongs to, without its data: reading the property is a second,
-         *     separately priced call. A match costs one result; a URL we do not know answers 404 and costs nothing.
-         */
+        /** @description The property a listing URL belongs to. */
         PropertyUrlLookup: {
             /**
              * @description Id of the property published at the URL.
@@ -4085,10 +4681,7 @@ export interface components {
              */
             property?: string;
         };
-        /**
-         * @description Points at the property a listing URL belongs to, without its data: reading the property is a second,
-         *     separately priced call. A match costs one result; a URL we do not know answers 404 and costs nothing.
-         */
+        /** @description The property a listing URL belongs to. */
         "PropertyUrlLookup.PropertyUrlLookupInput": {
             /**
              * Format: uri
@@ -4166,7 +4759,7 @@ export interface components {
             readonly website?: string | null;
             /**
              * Format: uuid
-             * @description Public unique identifier (UUID).
+             * @description Unique id of the resource.
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              */
@@ -4272,14 +4865,14 @@ export interface components {
              */
             website?: string | null;
             /**
-             * @description Canonical mandate the publisher uses on this property. Publishers grouped by id; mandate and publishing reference are single canonical values (most frequent + tie-break by most recent listing); contact is the most recently verified one.
+             * @description Mandate the publisher holds on this property.
              * @example EXCLUSIVE
              * @example EXCLUSIVE
              * @enum {string|null}
              */
             mandate?: "NON_EXCLUSIVE" | "EXCLUSIVE" | "SEMI_EXCLUSIVE" | null;
             /**
-             * @description Canonical reference the publisher uses on this property (the agency's internal listing reference, "publishing reference" in legacy parlance).
+             * @description Reference the publisher gives this property, such as the agency's own listing reference.
              * @example REF-AB42
              * @example REF-AB42
              */
@@ -4346,7 +4939,7 @@ export interface components {
         };
         Source: {
             /**
-             * @description Display name of the source the listing was crawled from.
+             * @description Display name of the source publishing the listing.
              * @example Realty Portal
              * @example Realty Portal
              */
@@ -4359,7 +4952,7 @@ export interface components {
             domain?: string;
             /**
              * Format: uuid
-             * @description Public unique identifier (UUID).
+             * @description Unique id of the resource.
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              */
@@ -4378,7 +4971,7 @@ export interface components {
             type: string;
             attributes?: {
                 /**
-                 * @description Display name of the source the listing was crawled from.
+                 * @description Display name of the source publishing the listing.
                  * @example Realty Portal
                  * @example Realty Portal
                  */
@@ -4400,7 +4993,7 @@ export interface components {
             name?: string;
             /**
              * Format: uuid
-             * @description Public unique identifier (UUID).
+             * @description Unique id of the resource.
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
              */
@@ -4585,23 +5178,9 @@ export interface components {
                 updatedAt?: string | null;
                 /** @description Present when a duplicate from another source was reconciled into this row. */
                 matched?: components["schemas"]["TransactionMatch"] | null;
-                /**
-                 * @description Raw source payload. Returned on the item endpoint only, and only to authorized service accounts.
-                 * @example {
-                 *       "id_mutation": "2024-123456",
-                 *       "type_local": "Appartement"
-                 *     }
-                 * @example {
-                 *       "id_mutation": "2024-123456",
-                 *       "type_local": "Appartement"
-                 *     }
-                 */
-                sourcePayload?: {
-                    [key: string]: unknown;
-                };
             };
         };
-        /** @description Public API for closed real-estate transactions. */
+        /** @description Closed real-estate transactions. */
         "Transaction.TransactionSearchRequestInput": {
             /** @description Filter by mutation date range (inclusive). */
             dateMutation?: components["schemas"]["DateMutationRange"] | null;
@@ -4710,8 +5289,8 @@ export interface components {
              */
             id?: string;
             /**
-             * @example Transaction.TransactionSearchRequestInput
-             * @example Transaction.TransactionSearchRequestInput
+             * @example Transaction.TransactionSearchRequest
+             * @example Transaction.TransactionSearchRequest
              */
             type: string;
             attributes?: {
@@ -4816,7 +5395,7 @@ export interface components {
                 page?: components["schemas"]["TransactionPage"] | null;
             };
         };
-        /** @description Public API for closed real-estate transactions. */
+        /** @description Closed real-estate transactions. */
         "Transaction.TransactionSearchResponse": {
             /** @description Transactions matching the search on this page. */
             data?: components["schemas"]["TransactionResult"][];
@@ -5096,20 +5675,6 @@ export interface components {
             updatedAt?: string | null;
             /** @description Present when a duplicate from another source was reconciled into this row. */
             matched?: components["schemas"]["TransactionMatch"] | null;
-            /**
-             * @description Raw source payload. Returned on the item endpoint only, and only to authorized service accounts.
-             * @example {
-             *       "id_mutation": "2024-123456",
-             *       "type_local": "Appartement"
-             *     }
-             * @example {
-             *       "id_mutation": "2024-123456",
-             *       "type_local": "Appartement"
-             *     }
-             */
-            sourcePayload?: {
-                [key: string]: unknown;
-            };
         };
         TransactionSearchMeta: {
             /**
@@ -5142,7 +5707,7 @@ export interface components {
              */
             status?: "AVAILABLE" | "UNDER_OFFER" | "SOLD" | "RENTED" | "WITHDRAWN" | null;
             /**
-             * @description Canonical sale type (standard, life annuity, …). Most-frequent + recency tie-break.
+             * @description Sale type (standard, life annuity, …).
              * @example STANDARD
              * @example STANDARD
              * @enum {string|null}
@@ -5290,7 +5855,7 @@ export interface components {
             };
         };
         UnitEnergy: {
-            /** @description Heating systems / carriers reported on the canonical listing. */
+            /** @description Heating systems and energy carriers reported for the property. */
             heating?: components["schemas"]["Unit.Heating"][];
         };
         UnitSection: {
@@ -5371,7 +5936,7 @@ export interface components {
              */
             orientation?: ("NORTH" | "NORTH_EAST" | "EAST" | "SOUTH_EAST" | "SOUTH" | "SOUTH_WEST" | "WEST" | "NORTH_WEST")[];
             /**
-             * @description Canonical condition (most frequent across listings, recency tie-break).
+             * @description Condition of the unit.
              * @example GOOD
              * @example GOOD
              * @enum {string|null}
@@ -5475,16 +6040,445 @@ export interface components {
             storage?: boolean | null;
             /** @description Parking facet — total count and individual spots with type / box flag. */
             parking?: components["schemas"]["Unit.Parking"] | null;
-            /** @description Canonical regulatory diagnostic (DPE / audit) — most-filled across listings, recency tie-break. */
+            /** @description Regulatory diagnostic of the unit (DPE, energy audit). */
             diagnostic?: components["schemas"]["UnitDiagnostic"] | null;
-            /** @description Energy equipment (heating systems / carriers) attached to the canonical diagnostic's source listing. */
+            /** @description Energy equipment of the property: its heating systems and energy carriers, from the listing of its energy diagnostic. */
             energy?: components["schemas"]["UnitEnergy"] | null;
+        };
+        /** @description A property of your watchlist, with the notifications you chose for it. */
+        Watch: {
+            /**
+             * @description Id of the watched property. After a merge, the id of the property it was merged into.
+             * @default
+             * @example 0198f5c4-3b0a-7c1e-9d2f-4a5b6c7d8e9f
+             * @example 0198f5c4-3b0a-7c1e-9d2f-4a5b6c7d8e9f
+             */
+            readonly propertyId: string;
+            /**
+             * @description Id of the alert this watch is filed under; absent when it is filed under none.
+             * @example 0198f5c4-1a2b-7c3d-8e4f-5a6b7c8d9e0f
+             * @example 0198f5c4-1a2b-7c3d-8e4f-5a6b7c8d9e0f
+             */
+            readonly alertId?: string | null;
+            /**
+             * @description Whether the watched property has left the market. The watch stays, and a rule can notify you when the property returns.
+             * @default false
+             * @example false
+             * @example false
+             */
+            readonly expired: boolean;
+            /**
+             * @description Whether the watch notifies. Enabling it again starts from the property as it is then.
+             * @default true
+             * @example true
+             * @example true
+             */
+            readonly enabled: boolean;
+            /** @description Notification configuration; absent for a watch that only keeps the property in your list. */
+            readonly notificationConfig?: components["schemas"]["AlertNotificationConfig"] | null;
+            /**
+             * Format: iri-reference
+             * @description Event destination notifications are delivered to. Set it on create or update through notificationDestination.
+             * @example https://example.com/
+             * @example https://example.com/
+             */
+            readonly eventDestination?: string | null;
+            /**
+             * @description Webhook signing key. Present only when this request created the first webhook destination of your account; store it securely, it cannot be retrieved again
+             * @example whsec_abc123...
+             * @example whsec_abc123...
+             */
+            readonly signingKey?: string | null;
+            /**
+             * @description A short fingerprint of the signing key returned above (the first 8 hex characters of its sha256). Keep it: it is what identifies your active key later, and your dashboard shows the same value.
+             * @example b75b1473
+             * @example b75b1473
+             */
+            readonly signingKeyHint?: string | null;
+            /**
+             * Format: uuid
+             * @description Unique id of the resource.
+             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+             */
+            readonly id?: string;
+            /**
+             * Format: date-time
+             * @description Creation date.
+             * @example 2026-01-15T10:30:00+00:00
+             * @example 2026-01-15T10:30:00+00:00
+             */
+            readonly createdAt?: string | null;
+            /**
+             * Format: date-time
+             * @description Last update date.
+             * @example 2026-05-20T14:45:00+00:00
+             * @example 2026-05-20T14:45:00+00:00
+             */
+            readonly updatedAt?: string | null;
+        };
+        /** @description A property of your watchlist, with the notifications you chose for it. */
+        "Watch.WatchCreateInput": {
+            /**
+             * Format: uuid
+             * @description Id of the property to watch. An id retired by a merge is accepted; the watch then follows the property it merged into.
+             * @example 0198f5c4-3b0a-7c1e-9d2f-4a5b6c7d8e9f
+             * @example 0198f5c4-3b0a-7c1e-9d2f-4a5b6c7d8e9f
+             */
+            propertyId: string;
+            /**
+             * Format: uuid
+             * @description Id of one of your alerts to file the watch under. Omit it to file the watch under no alert.
+             * @example 0198f5c4-1a2b-7c3d-8e4f-5a6b7c8d9e0f
+             * @example 0198f5c4-1a2b-7c3d-8e4f-5a6b7c8d9e0f
+             */
+            alertId?: string | null;
+            /**
+             * @description Whether the watch notifies. New watches are enabled.
+             * @example true
+             * @example true
+             */
+            enabled?: boolean;
+            /** @description Notification configuration: the changes of this property that notify you. Omit it to keep the property in your watchlist without notifications. Notifications start from the property as it is now. NEW_MATCH is accepted only at LISTING scope, where a new listing publishes the property. */
+            notificationConfig?: components["schemas"]["AlertNotificationConfig"] | null;
+            /** @description Notification destination. Provide exactly one destination input. Omit it to use your default destination at delivery time; a watch with no notification configuration needs none. */
+            notificationDestination?: components["schemas"]["NotificationDestination"] | null;
+        };
+        "Watch.WatchCreateInput.jsonapi": {
+            /**
+             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+             */
+            id?: string;
+            /**
+             * @example Watch.WatchCreate
+             * @example Watch.WatchCreate
+             */
+            type: string;
+            attributes?: {
+                /**
+                 * Format: uuid
+                 * @description Id of the property to watch. An id retired by a merge is accepted; the watch then follows the property it merged into.
+                 * @example 0198f5c4-3b0a-7c1e-9d2f-4a5b6c7d8e9f
+                 * @example 0198f5c4-3b0a-7c1e-9d2f-4a5b6c7d8e9f
+                 */
+                propertyId: string;
+                /**
+                 * Format: uuid
+                 * @description Id of one of your alerts to file the watch under. Omit it to file the watch under no alert.
+                 * @example 0198f5c4-1a2b-7c3d-8e4f-5a6b7c8d9e0f
+                 * @example 0198f5c4-1a2b-7c3d-8e4f-5a6b7c8d9e0f
+                 */
+                alertId?: string | null;
+                /**
+                 * @description Whether the watch notifies. New watches are enabled.
+                 * @example true
+                 * @example true
+                 */
+                enabled?: boolean;
+                /** @description Notification configuration: the changes of this property that notify you. Omit it to keep the property in your watchlist without notifications. Notifications start from the property as it is now. NEW_MATCH is accepted only at LISTING scope, where a new listing publishes the property. */
+                notificationConfig?: components["schemas"]["AlertNotificationConfig"] | null;
+                /** @description Notification destination. Provide exactly one destination input. Omit it to use your default destination at delivery time; a watch with no notification configuration needs none. */
+                notificationDestination?: components["schemas"]["NotificationDestination"] | null;
+            };
+        };
+        "Watch.WatchUpdateInput.jsonapi": {
+            /**
+             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+             */
+            id: string;
+            /**
+             * @example Watch.WatchUpdate
+             * @example Watch.WatchUpdate
+             */
+            type: string;
+            attributes?: {
+                /**
+                 * Format: uuid
+                 * @description Id of one of your alerts to file the watch under, or null to file it under none. Omit it to keep the current one. If you already watch the property there, the two watches merge into the watch already there. That watch keeps its rules and takes the moved watch's rules for other event types.
+                 * @example 0198f5c4-1a2b-7c3d-8e4f-5a6b7c8d9e0f
+                 * @example 0198f5c4-1a2b-7c3d-8e4f-5a6b7c8d9e0f
+                 */
+                alertId?: string | null;
+                /**
+                 * @description Whether the watch notifies. Omit it to keep the current value. Enabling it again starts from the property as it is then, without telling what changed meanwhile.
+                 * @example true
+                 * @example true
+                 */
+                enabled?: boolean;
+                /** @description Notification configuration. Omit it to keep the current one, or send null to stop notifying and keep the property in your watchlist. Rules attached later start from the property as it is then. */
+                notificationConfig?: components["schemas"]["AlertNotificationConfig"] | null;
+                /** @description Notification destination. Provide exactly one destination input. Omit it to keep the current destination, or send null to go back to your default. */
+                notificationDestination?: components["schemas"]["NotificationDestination"] | null;
+            };
+        };
+        /** @description A property of your watchlist, with the notifications you chose for it. */
+        "Watch.WatchUpdateInput.partial": {
+            /**
+             * Format: uuid
+             * @description Id of one of your alerts to file the watch under, or null to file it under none. Omit it to keep the current one. If you already watch the property there, the two watches merge into the watch already there. That watch keeps its rules and takes the moved watch's rules for other event types.
+             * @example 0198f5c4-1a2b-7c3d-8e4f-5a6b7c8d9e0f
+             * @example 0198f5c4-1a2b-7c3d-8e4f-5a6b7c8d9e0f
+             */
+            alertId?: string | null;
+            /**
+             * @description Whether the watch notifies. Omit it to keep the current value. Enabling it again starts from the property as it is then, without telling what changed meanwhile.
+             * @example true
+             * @example true
+             */
+            enabled?: boolean;
+            /** @description Notification configuration. Omit it to keep the current one, or send null to stop notifying and keep the property in your watchlist. Rules attached later start from the property as it is then. */
+            notificationConfig?: components["schemas"]["AlertNotificationConfig"] | null;
+            /** @description Notification destination. Provide exactly one destination input. Omit it to keep the current destination, or send null to go back to your default. */
+            notificationDestination?: components["schemas"]["NotificationDestination"] | null;
+        };
+        "Watch.jsonapi": {
+            /**
+             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+             */
+            id: string;
+            /**
+             * @example Watch
+             * @example Watch
+             */
+            type: string;
+            attributes?: {
+                /**
+                 * @description Id of the watched property. After a merge, the id of the property it was merged into.
+                 * @default
+                 * @example 0198f5c4-3b0a-7c1e-9d2f-4a5b6c7d8e9f
+                 * @example 0198f5c4-3b0a-7c1e-9d2f-4a5b6c7d8e9f
+                 */
+                readonly propertyId: string;
+                /**
+                 * @description Id of the alert this watch is filed under; absent when it is filed under none.
+                 * @example 0198f5c4-1a2b-7c3d-8e4f-5a6b7c8d9e0f
+                 * @example 0198f5c4-1a2b-7c3d-8e4f-5a6b7c8d9e0f
+                 */
+                readonly alertId?: string | null;
+                /**
+                 * @description Whether the watched property has left the market. The watch stays, and a rule can notify you when the property returns.
+                 * @default false
+                 * @example false
+                 * @example false
+                 */
+                readonly expired: boolean;
+                /**
+                 * @description Whether the watch notifies. Enabling it again starts from the property as it is then.
+                 * @default true
+                 * @example true
+                 * @example true
+                 */
+                readonly enabled: boolean;
+                /** @description Notification configuration; absent for a watch that only keeps the property in your list. */
+                readonly notificationConfig?: components["schemas"]["AlertNotificationConfig"] | null;
+                /**
+                 * @description Webhook signing key. Present only when this request created the first webhook destination of your account; store it securely, it cannot be retrieved again
+                 * @example whsec_abc123...
+                 * @example whsec_abc123...
+                 */
+                readonly signingKey?: string | null;
+                /**
+                 * @description A short fingerprint of the signing key returned above (the first 8 hex characters of its sha256). Keep it: it is what identifies your active key later, and your dashboard shows the same value.
+                 * @example b75b1473
+                 * @example b75b1473
+                 */
+                readonly signingKeyHint?: string | null;
+                /**
+                 * Format: date-time
+                 * @description Creation date.
+                 * @example 2026-01-15T10:30:00+00:00
+                 * @example 2026-01-15T10:30:00+00:00
+                 */
+                readonly createdAt?: string | null;
+                /**
+                 * Format: date-time
+                 * @description Last update date.
+                 * @example 2026-05-20T14:45:00+00:00
+                 * @example 2026-05-20T14:45:00+00:00
+                 */
+                readonly updatedAt?: string | null;
+            };
+            relationships?: {
+                eventDestination?: {
+                    /**
+                     * @example {
+                     *       "type": "EventDestination",
+                     *       "id": "/eventDestinations/3fa85f64-5717-4562-b3fc-2c963f66afa6"
+                     *     }
+                     * @example {
+                     *       "type": "EventDestination",
+                     *       "id": "/eventDestinations/3fa85f64-5717-4562-b3fc-2c963f66afa6"
+                     *     }
+                     */
+                    data?: null | {
+                        /**
+                         * @example EventDestination
+                         * @example EventDestination
+                         */
+                        type: string;
+                        /**
+                         * Format: iri-reference
+                         * @example /eventDestinations/3fa85f64-5717-4562-b3fc-2c963f66afa6
+                         * @example /eventDestinations/3fa85f64-5717-4562-b3fc-2c963f66afa6
+                         */
+                        id: string;
+                    };
+                };
+            };
+        };
+        /** @description An event of a watch: one change of the watched property that a rule of the watch accepted. Data is retained for 12 months, after which it is permanently deleted. */
+        WatchEvent: {
+            /**
+             * Format: iri-reference
+             * @description The watch of this event.
+             * @example https://example.com/
+             * @example https://example.com/
+             */
+            watch?: string;
+            /**
+             * Format: iri-reference
+             * @description The watched property.
+             * @example https://example.com/
+             * @example https://example.com/
+             */
+            property?: string;
+            /**
+             * @description What happened to the property.
+             * @example PRICE_CHANGE
+             * @example PRICE_CHANGE
+             * @enum {string}
+             */
+            eventType?: "NEW_MATCH" | "PRICE_CHANGE" | "OTHER_CHANGE" | "EXPIRED" | "REACTIVATED" | "MERGED";
+            /**
+             * @description What this event is about, matching the scope of the rule that produced it. PROPERTY: the property did something. LISTING: one advert of it did.
+             * @default PROPERTY
+             * @example PROPERTY
+             * @example PROPERTY
+             * @enum {string}
+             */
+            scope: "PROPERTY" | "LISTING";
+            /**
+             * Format: date-time
+             * @description Date the event was processed for delivery; null while the event waits in the queue. Among other cases, a processed event sends nothing if the watch is inactive or the destination cannot carry the event type. It also sends nothing when neither the watch nor your account has a destination.
+             * @example 2026-07-28T09:15:00+00:00
+             * @example 2026-07-28T09:15:00+00:00
+             */
+            notifiedAt?: string | null;
+            /**
+             * Format: uuid
+             * @description Unique id of the resource.
+             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+             */
+            readonly id?: string;
+            /**
+             * Format: date-time
+             * @description Creation date.
+             * @example 2026-01-15T10:30:00+00:00
+             * @example 2026-01-15T10:30:00+00:00
+             */
+            readonly createdAt?: string | null;
+            /**
+             * Format: date-time
+             * @description Last update date.
+             * @example 2026-05-20T14:45:00+00:00
+             * @example 2026-05-20T14:45:00+00:00
+             */
+            readonly updatedAt?: string | null;
+        };
+        /** @description Data is retained for 12 months, after which it is permanently deleted. */
+        "WatchEvent.jsonapi": {
+            /**
+             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+             */
+            id: string;
+            /**
+             * @example WatchEvent
+             * @example WatchEvent
+             */
+            type: string;
+            attributes?: {
+                /**
+                 * Format: iri-reference
+                 * @description The watch of this event.
+                 * @example https://example.com/
+                 * @example https://example.com/
+                 */
+                watch?: string;
+                /**
+                 * @description What happened to the property.
+                 * @example PRICE_CHANGE
+                 * @example PRICE_CHANGE
+                 * @enum {string}
+                 */
+                eventType?: "NEW_MATCH" | "PRICE_CHANGE" | "OTHER_CHANGE" | "EXPIRED" | "REACTIVATED" | "MERGED";
+                /**
+                 * @description What this event is about, matching the scope of the rule that produced it. PROPERTY: the property did something. LISTING: one advert of it did.
+                 * @default PROPERTY
+                 * @example PROPERTY
+                 * @example PROPERTY
+                 * @enum {string}
+                 */
+                scope: "PROPERTY" | "LISTING";
+                /**
+                 * Format: date-time
+                 * @description Date the event was processed for delivery; null while the event waits in the queue. Among other cases, a processed event sends nothing if the watch is inactive or the destination cannot carry the event type. It also sends nothing when neither the watch nor your account has a destination.
+                 * @example 2026-07-28T09:15:00+00:00
+                 * @example 2026-07-28T09:15:00+00:00
+                 */
+                notifiedAt?: string | null;
+                /**
+                 * Format: date-time
+                 * @description Creation date.
+                 * @example 2026-01-15T10:30:00+00:00
+                 * @example 2026-01-15T10:30:00+00:00
+                 */
+                readonly createdAt?: string | null;
+                /**
+                 * Format: date-time
+                 * @description Last update date.
+                 * @example 2026-05-20T14:45:00+00:00
+                 * @example 2026-05-20T14:45:00+00:00
+                 */
+                readonly updatedAt?: string | null;
+            };
+            relationships?: {
+                property?: {
+                    /**
+                     * @example {
+                     *       "type": "Property",
+                     *       "id": "/propertys/3fa85f64-5717-4562-b3fc-2c963f66afa6"
+                     *     }
+                     * @example {
+                     *       "type": "Property",
+                     *       "id": "/propertys/3fa85f64-5717-4562-b3fc-2c963f66afa6"
+                     *     }
+                     */
+                    data?: null | {
+                        /**
+                         * @example Property
+                         * @example Property
+                         */
+                        type: string;
+                        /**
+                         * Format: iri-reference
+                         * @example /propertys/3fa85f64-5717-4562-b3fc-2c963f66afa6
+                         * @example /propertys/3fa85f64-5717-4562-b3fc-2c963f66afa6
+                         */
+                        id: string;
+                    };
+                };
+            };
         };
         AndNode: {
             /** @description Child nodes — all must match. */
             and?: components["schemas"]["CriteriaNode"][];
         };
-        /** @description A search criteria node. Exactly one of three shapes: a flat Filters object (most common), {"and": [...]} requiring all children to match, or {"or": [...]} requiring at least one child to match. */
+        /** @description A search criteria node: a flat Filters object (most common), {"and": [...]} where all children match, or {"or": [...]} where one child matches. */
         CriteriaNode: components["schemas"]["Filters"] | components["schemas"]["AndNode"] | components["schemas"]["OrNode"];
         OrNode: {
             /** @description Child nodes — at least one must match. */
@@ -5495,7 +6489,7 @@ export interface components {
             property?: components["schemas"]["PropertyFacetFilters"] | null;
             /** @description Publisher filters (type, mandate, references, contact-presence) — all clauses apply to the SAME publisher (intra-publisher semantic). For cross-publisher independent matching, combine multiple publisher blocks via and: at the criteria tree level. */
             publisher?: components["schemas"]["PublisherFilters"] | null;
-            /** @description Listing-level filters targeting the nested listings.* (url, sources, marketing flags) — all clauses apply to the SAME listing. */
+            /** @description Listing-level filters (sources, marketing flags, expiry, price coherence). Sources, marketing flags and expiry apply to the SAME listing; price coherence applies to the property. */
             listings?: components["schemas"]["ListingsFilters"] | null;
             /** @description Date-range filters on createdAt and updatedAt. */
             dates?: components["schemas"]["DatesFilters"] | null;
@@ -5669,7 +6663,7 @@ export interface components {
         };
         NullableFloatRange: {
             /**
-             * @description When true, also match properties whose indexed field is missing. Default false (strict).
+             * @description When true, also match properties for which this value is unknown. Default false (strict).
              * @default false
              * @example false
              * @example false
@@ -5816,7 +6810,7 @@ export interface components {
         };
         LocationsSet: {
             /**
-             * @description Administrative division ids; matches the materialized path so descendants are included automatically.
+             * @description Administrative division ids; the divisions they contain are included automatically.
              * @example [
              *       "019dedb1-fdf4-714c-8392-5b9cfd63cde3"
              *     ]
@@ -5879,7 +6873,7 @@ export interface components {
             /** @description Unit-interior feature filters (in / nin / inOrMissing). */
             features?: components["schemas"]["UnitFeatureFilters"] | null;
             /**
-             * @description Number of rooms range. Opt-in orMissing to keep properties without an indexed room count.
+             * @description Number of rooms range. Opt-in orMissing to keep properties whose room count is unknown.
              * @example {
              *       "gte": 2,
              *       "lte": 5
@@ -5891,7 +6885,7 @@ export interface components {
              */
             rooms?: components["schemas"]["NullableIntRange"] | null;
             /**
-             * @description Number of bedrooms range. Opt-in orMissing to keep properties without an indexed bedroom count.
+             * @description Number of bedrooms range. Opt-in orMissing to keep properties whose bedroom count is unknown.
              * @example {
              *       "gte": 1,
              *       "lte": 3
@@ -5903,7 +6897,7 @@ export interface components {
              */
             bedrooms?: components["schemas"]["NullableIntRange"] | null;
             /**
-             * @description Floor number range. Opt-in orMissing to keep properties without an indexed floor (e.g. houses).
+             * @description Floor number range. Opt-in orMissing to keep properties whose floor is unknown (e.g. houses).
              * @example {
              *       "gte": 1,
              *       "lte": 5
@@ -5918,14 +6912,14 @@ export interface components {
             orientation?: components["schemas"]["OrientationFilters"] | null;
             /** @description Condition filter (in / nin / inOrMissing). */
             condition?: components["schemas"]["ConditionFilters"] | null;
-            /** @description Filters on the canonical regulatory diagnostic (DPE / audit): regulatory standard, per-score rating letters and/or value ranges. */
+            /** @description Filters on the regulatory diagnostic of the property (DPE / audit): regulatory standard, per-score rating letters and/or value ranges. */
             diagnostic?: components["schemas"]["UnitDiagnosticFilter"] | null;
             /** @description Filters on the unit's energy heating (system, fuel, collective flag). */
             energy?: components["schemas"]["EnergyFilters"] | null;
         };
         UnitFeatureFilters: {
             /**
-             * @description Features the property must have (strict — feature must be indexed as true).
+             * @description Features the property must have (strict: a property that does not report the feature is excluded).
              * @example [
              *       "BALCONY",
              *       "TERRACE"
@@ -5947,7 +6941,7 @@ export interface components {
              */
             nin?: ("LAST_FLOOR" | "GROUND_FLOOR" | "GARDEN_FLOOR" | "FURNISHED" | "DISABLED_ACCESS" | "EQUIPPED_KITCHEN" | "FIREPLACE" | "AIR_CONDITIONING" | "DOUBLE_GLAZING" | "PARQUET" | "BALCONY" | "TERRACE" | "GARDEN" | "DRESSING" | "CROSSING" | "QUIET" | "CELLAR" | "BASEMENT" | "STORAGE")[];
             /**
-             * @description Features the property is allowed to have OR be missing — keeps properties where the feature is documented true AND those where it has not been documented at all. Excludes only explicitly-false properties.
+             * @description Features the property may have or leave undocumented. Keeps properties where the feature is true and properties that do not document it. Excludes only properties where the feature is false.
              * @example [
              *       "FURNISHED"
              *     ]
@@ -5959,7 +6953,7 @@ export interface components {
         };
         NullableIntRange: {
             /**
-             * @description When true, also match properties whose indexed field is missing. Default false (strict).
+             * @description When true, also match properties for which this value is unknown. Default false (strict).
              * @default false
              * @example false
              * @example false
@@ -6243,7 +7237,7 @@ export interface components {
         };
         BuildingFilters: {
             /**
-             * @description Construction year range. Opt-in orMissing to keep properties without an indexed construction year.
+             * @description Construction year range. Opt-in orMissing to keep properties whose construction year is unknown.
              * @example {
              *       "gte": 1900,
              *       "lte": 2024
@@ -6255,7 +7249,7 @@ export interface components {
              */
             constructionYear?: components["schemas"]["NullableIntRange"] | null;
             /**
-             * @description Renovation year range. Opt-in orMissing to keep properties without an indexed renovation year.
+             * @description Renovation year range. Opt-in orMissing to keep properties whose renovation year is unknown.
              * @example {
              *       "gte": 2010
              *     }
@@ -6265,7 +7259,7 @@ export interface components {
              */
             renovationYear?: components["schemas"]["NullableIntRange"] | null;
             /**
-             * @description Number of lots range (condominium size). Opt-in orMissing to keep properties without an indexed lot count.
+             * @description Number of lots range (condominium size). Opt-in orMissing to keep properties whose lot count is unknown.
              * @example {
              *       "gte": 10,
              *       "lte": 100
@@ -6277,7 +7271,7 @@ export interface components {
              */
             numberOfLots?: components["schemas"]["NullableIntRange"] | null;
             /**
-             * @description Total number of floors in the building (distinct from unit.floor which is the dwelling's floor). Opt-in orMissing to keep properties without an indexed floor count.
+             * @description Total number of floors in the building (distinct from unit.floor which is the dwelling's floor). Opt-in orMissing to keep properties whose floor count is unknown.
              * @example {
              *       "gte": 3,
              *       "lte": 8
@@ -6335,7 +7329,7 @@ export interface components {
         };
         AmenityFeatureFilters: {
             /**
-             * @description Amenities the property must have (strict — amenity must be indexed as true).
+             * @description Amenities the property must have (strict: a property that does not report the amenity is excluded).
              * @example [
              *       "ELEVATOR",
              *       "PARKING"
@@ -6504,13 +7498,6 @@ export interface components {
             nin?: ("NON_EXCLUSIVE" | "EXCLUSIVE" | "SEMI_EXCLUSIVE")[];
         };
         ListingsFilters: {
-            /**
-             * Format: uri
-             * @description Listing URL, with or without a trailing slash. An exact match is not required: when the search matches nothing, the URL is resolved from the information it carries. Alerts match the exact URL only. Targets listings.url.
-             * @example https://www.real-estate.io/ventes_immobilieres/123456789.html
-             * @example https://www.real-estate.io/ventes_immobilieres/123456789.html
-             */
-            url?: string | null;
             /** @description Source filter (in / nin by source id). Targets listings.source.id. */
             sources?: components["schemas"]["SourceFilters"] | null;
             /** @description Marketing filters on the listing (favorites count, urgent / boosted / highlighted flags). */
@@ -6518,7 +7505,7 @@ export interface components {
             /** @description Restrict to expired listings, optionally within an expiry date range (from / to). Setting this filter includes expired listings, which search hides by default. Targets listings.expiredAt. */
             expiredAt?: components["schemas"]["DateRange"] | null;
             /**
-             * @description Whether listing prices look coherent with the local market. Defaults to true: properties whose listings are all price-incoherent are hidden from results. Set false to return only those properties. Judged across the whole property rather than per listing.
+             * @description Whether listing prices look coherent with the local market. Defaults to true: properties whose price comes only from price-incoherent listings are hidden from results. Set false to return only those properties. Judged across the whole property rather than per listing.
              * @default true
              * @example false
              * @example false
@@ -6617,7 +7604,7 @@ export interface components {
              *       "DISPLAYED_PRICE"
              *     ]
              */
-            in?: ("DISPLAYED_PRICE" | "DISPLAYED_AREA" | "DESCRIPTION" | "TITLE" | "FEATURES" | "ROOMS" | "BEDROOMS" | "ADDRESS" | "GEO_POINT" | "CITY" | "DISTRICT" | "NEIGHBORHOOD" | "LOCATION_ACCURACY" | "PICTURES" | "MARKET_PRESENCE")[];
+            in?: ("DISPLAYED_PRICE" | "DISPLAYED_AREA" | "DESCRIPTION" | "TITLE" | "FEATURES" | "ROOMS" | "BEDROOMS" | "ADDRESS" | "GEO_POINT" | "CITY" | "DISTRICT" | "NEIGHBORHOOD" | "LOCATION_ACCURACY" | "PICTURES" | "MARKET_PRESENCE" | "LINK")[];
             /**
              * @description Changed attributes the change must not be. Applies to one change at a time, so a property still matches if it also has a change on one of these attributes elsewhere.
              * @example [
@@ -6629,7 +7616,7 @@ export interface components {
              *       "DESCRIPTION"
              *     ]
              */
-            nin?: ("DISPLAYED_PRICE" | "DISPLAYED_AREA" | "DESCRIPTION" | "TITLE" | "FEATURES" | "ROOMS" | "BEDROOMS" | "ADDRESS" | "GEO_POINT" | "CITY" | "DISTRICT" | "NEIGHBORHOOD" | "LOCATION_ACCURACY" | "PICTURES" | "MARKET_PRESENCE")[];
+            nin?: ("DISPLAYED_PRICE" | "DISPLAYED_AREA" | "DESCRIPTION" | "TITLE" | "FEATURES" | "ROOMS" | "BEDROOMS" | "ADDRESS" | "GEO_POINT" | "CITY" | "DISTRICT" | "NEIGHBORHOOD" | "LOCATION_ACCURACY" | "PICTURES" | "MARKET_PRESENCE" | "LINK")[];
         };
         SignedFloatRange: {
             /**
@@ -6646,7 +7633,7 @@ export interface components {
             lte?: number | null;
         };
         "PropertySearch.PropertySearchRequestInput": {
-            /** @description Search criteria tree. A node is one of: a flat set of filters (most common); {"and": [...]} requiring all children to match; {"or": [...]} requiring at least one child to match. Omit to match every property except new-build and under-construction ones, which are left out unless property.constructionStatus is filtered. */
+            /** @description Search criteria tree. A node is a flat set of filters (most common), {"and": [...]} where all children match, or {"or": [...]} where one child matches. Omit to match every property except new-build and under-construction ones, which are left out unless property.constructionStatus is filtered. */
             criteria?: components["schemas"]["CriteriaNode"] | null;
             /**
              * @description Pagination mode — "PAGE" (default, offset-based) or "CURSOR" (cursor-based). In "PAGE" mode, use page+size. In "CURSOR" mode, use cursor+size.
@@ -6657,14 +7644,14 @@ export interface components {
              */
             paginationType: "PAGE" | "CURSOR";
             /**
-             * @description Page number (1-based). Honored only when paginationType is "PAGE".
+             * @description Page number (1-based). Honored only when paginationType is PAGE.
              * @default 1
              * @example 1
              * @example 1
              */
             page: number | null;
             /**
-             * @description Number of items per page, from 0 to 100. With 0 the response carries no item, only the number of matching properties, readable as meta.totalItems in the JSON:API format and reported up to 10,000 in "PAGE" mode.
+             * @description Number of items per page, from 0 to 100. With 0 the response carries no item, only the number of matching properties. Read it as meta.totalItems in the JSON:API format; PAGE mode reports it up to 10,000.
              * @default 10
              * @example 10
              * @example 10
@@ -6676,7 +7663,7 @@ export interface components {
              * @example eyJzb3J0IjpbMTc3ODg0NDY0MzAwMCwiMDE5Z
              */
             cursor?: string | null;
-            /** @description Sort directive (field + direction). Defaults to updatedAt DESC when omitted. A tiebreaker is appended for stable pagination. */
+            /** @description Sort directive (field + direction). Defaults to updatedAt DESC when omitted. Results keep a stable order from one page to the next. */
             sort?: components["schemas"]["Sort"] | null;
         };
         Sort: {
@@ -6710,25 +7697,10 @@ export interface components {
              */
             enabled?: boolean;
             criteria?: components["schemas"]["Alert.CriteriaNode"] | null;
-            /** @description Notification destination. Provide exactly one destination input. On create, omit it to use your default destination at delivery time; on update, omit it to keep the current destination, or send null to go back to your default. */
+            /** @description Notification destination. Provide exactly one destination input. On create, omit it to use your default destination at delivery time. On update, omit it to keep the current destination, or send null to go back to your default. */
             notificationDestination?: components["schemas"]["NotificationDestination"] | null;
             /** @description Notification configuration, which selects the event types you receive. On create, omit it and the alert never notifies; on update, omit it to keep the current configuration, or send null to stop notifying. */
             notificationConfig?: components["schemas"]["AlertNotificationConfig"] | null;
-        };
-        NotificationDestination: {
-            /**
-             * Format: iri-reference
-             * @description Existing event destination to link. Provide only one destination input.
-             * @example /account/event-destinations/01926b8a-5d2c-7b1e-8a4f-9c3d2e1b7a05
-             * @example /account/event-destinations/01926b8a-5d2c-7b1e-8a4f-9c3d2e1b7a05
-             */
-            eventDestination?: string | null;
-            /**
-             * @description Webhook URL; creates or reuses a webhook destination. Provide only one destination input.
-             * @example https://your-server.com/webhooks/alerts
-             * @example https://your-server.com/webhooks/alerts
-             */
-            webhookUrl?: string | null;
         };
         "AlertForecast.AlertForecastInput": {
             criteria?: components["schemas"]["Alert.CriteriaNode"] | null;
@@ -6759,7 +7731,7 @@ export interface components {
             property?: components["schemas"]["Alert.PropertyFacetFilters"] | null;
             /** @description Publisher filters (type, mandate, references, contact-presence) — all clauses apply to the SAME publisher (intra-publisher semantic). For cross-publisher independent matching, combine multiple publisher blocks via and: at the criteria tree level. */
             publisher?: components["schemas"]["PublisherFilters"] | null;
-            /** @description Listing-level filters targeting the nested listings.* (url, sources, marketing flags) — all clauses apply to the SAME listing. */
+            /** @description Listing-level filters (sources, marketing flags, expiry, price coherence). Sources, marketing flags and expiry apply to the SAME listing; price coherence applies to the property. */
             listings?: components["schemas"]["ListingsFilters"] | null;
         };
         "Alert.AndNode": {
@@ -6770,7 +7742,7 @@ export interface components {
             /** @description Child nodes — at least one must match. */
             or?: components["schemas"]["Alert.CriteriaNode"][];
         };
-        /** @description An alert criteria node. Same shapes as the property-search criteria (a flat Filters object, {"and": [...]}, or {"or": [...]}) but the dates, changes and property.id filters are not supported — they only apply to property search. */
+        /** @description An alert criteria node, with the same shapes as the property-search criteria. The dates, changes and property.id filters apply only to property search. */
         "Alert.CriteriaNode": components["schemas"]["Alert.Filters"] | components["schemas"]["Alert.AndNode"] | components["schemas"]["Alert.OrNode"];
         "PropertySearchResult.jsonapi": {
             /**
@@ -6784,7 +7756,7 @@ export interface components {
              * @enum {string}
              */
             type: "Property";
-            /** @description Aggregated canonical view of the property (carries the property timestamps). */
+            /** @description Aggregated view of the property, built from its listings, with the property timestamps. */
             attributes?: components["schemas"]["PropertySection"];
             relationships?: {
                 listings: {
@@ -6891,26 +7863,26 @@ export interface components {
                  */
                 lastSeenAt?: string | null;
                 /**
-                 * @description Variant title, present only when it diverges from property.body.title (different normalized hash).
+                 * @description Title of this listing, present only when it differs from property.body.title.
                  * @example Bright 3-room apartment with balcony
                  * @example Bright 3-room apartment with balcony
                  */
                 title?: string | null;
                 /**
-                 * @description Variant description, present only when it diverges from property.body.description (different normalized hash).
+                 * @description Description of this listing, present only when it differs from property.body.description.
                  * @example Renovated flat on a quiet street, close to transit and shops.
                  * @example Renovated flat on a quiet street, close to transit and shops.
                  */
                 description?: string | null;
                 /**
-                 * @description Crawl creation date (ISO 8601).
+                 * @description Date the listing was first recorded by Stream Estate (ISO 8601).
                  * @default
                  * @example 2026-04-15T09:05:00+00:00
                  * @example 2026-04-15T09:05:00+00:00
                  */
                 createdAt: string;
                 /**
-                 * @description Crawl last-update date (ISO 8601).
+                 * @description Date the listing was last updated by Stream Estate (ISO 8601).
                  * @default
                  * @example 2026-05-12T08:30:00+00:00
                  * @example 2026-05-12T08:30:00+00:00
@@ -7201,7 +8173,7 @@ export interface components {
                 self?: string | null;
             };
         };
-        /** @description Source the listing was crawled from, as a JSON:API included resource. */
+        /** @description Source publishing the listing, as a JSON:API included resource. */
         "SourceSection.jsonapi": {
             /**
              * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
@@ -7245,14 +8217,14 @@ export interface components {
             type: "PropertyPublisher";
             attributes: {
                 /**
-                 * @description Canonical mandate the publisher uses on this property. Publishers grouped by id; mandate and publishing reference are single canonical values (most frequent + tie-break by most recent listing); contact is the most recently verified one.
+                 * @description Mandate the publisher holds on this property.
                  * @example EXCLUSIVE
                  * @example EXCLUSIVE
                  * @enum {string|null}
                  */
                 mandate?: "NON_EXCLUSIVE" | "EXCLUSIVE" | "SEMI_EXCLUSIVE" | null;
                 /**
-                 * @description Canonical reference the publisher uses on this property (the agency's internal listing reference, "publishing reference" in legacy parlance).
+                 * @description Reference the publisher gives this property, such as the agency's own listing reference.
                  * @example REF-AB42
                  * @example REF-AB42
                  */
@@ -7673,13 +8645,13 @@ export interface operations {
                                  */
                                 isDefault: boolean;
                                 /**
-                                 * @description Circuit breaker status: active or suspended
+                                 * @description SUSPENDED after repeated failed deliveries: events are held, up to a limit per destination, and sent when the destination recovers. ACTIVE otherwise.
                                  * @default ACTIVE
                                  * @enum {string}
                                  */
                                 readonly status: "ACTIVE" | "SUSPENDED";
                                 /**
-                                 * @description HMAC signing key for webhook deliveries. Returned a single time: on the response of the POST that creates the first webhook destination of your account (it is not returned for later destinations and cannot be retrieved again — store it securely). Rotate it from your dashboard.
+                                 * @description HMAC signing key for webhook deliveries. It is returned once, in the response that creates the first webhook destination of your account. Store it securely: you cannot read it again, and later destinations do not return it. Rotate it from your dashboard.
                                  * @example whsec_abc123...
                                  * @example whsec_abc123...
                                  */
@@ -7692,7 +8664,7 @@ export interface operations {
                                 readonly signingKeyHint?: string | null;
                                 /**
                                  * Format: uuid
-                                 * @description Public unique identifier (UUID).
+                                 * @description Unique id of the resource.
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  */
@@ -7885,6 +8857,328 @@ export interface operations {
             };
         };
     };
+    listFeedback: {
+        parameters: {
+            query?: {
+                /** @description The collection page number */
+                page?: number;
+                /** @description The number of items per page */
+                size?: number;
+                /** @description Restrict to feedback in this status. */
+                status?: "NEW" | "HANDLED" | "CLOSED";
+                /** @description Restrict to the feedback with this reference, with or without its dash, in any case. */
+                reference?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description FeedbackSummary collection */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["JsonApiCollectionBaseSchema"] & {
+                        data?: {
+                            /**
+                             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                             */
+                            id: string;
+                            /**
+                             * @example FeedbackSummary
+                             * @example FeedbackSummary
+                             */
+                            type: string;
+                            attributes?: {
+                                /**
+                                 * @description Feedback id.
+                                 * @example 0193b8c2-7e4a-7c3a-9f1d-2b6e5a4c8d10
+                                 * @example 0193b8c2-7e4a-7c3a-9f1d-2b6e5a4c8d10
+                                 */
+                                _id?: string;
+                                /**
+                                 * @description Short name of the feedback, to quote when talking to the team.
+                                 * @example K7-4M
+                                 * @example K7-4M
+                                 */
+                                reference?: string | null;
+                                /**
+                                 * @description What the feedback is about, if the sender said.
+                                 * @example Export
+                                 * @example Export
+                                 */
+                                subject?: string | null;
+                                /**
+                                 * @description The message that opened the feedback.
+                                 * @default
+                                 * @example Could you add a CSV export of the search results?
+                                 * @example Could you add a CSV export of the search results?
+                                 */
+                                message: string;
+                                /**
+                                 * @description Where the feedback stands: NEW waits for the team, HANDLED is answered, CLOSED takes no more replies (send a new feedback instead).
+                                 * @example HANDLED
+                                 * @example HANDLED
+                                 * @enum {string|null}
+                                 */
+                                status?: "NEW" | "HANDLED" | "CLOSED" | null;
+                                /**
+                                 * Format: date-time
+                                 * @description When the feedback was sent.
+                                 * @example 2026-11-24T09:00:00+00:00
+                                 * @example 2026-11-24T09:00:00+00:00
+                                 */
+                                createdAt?: string | null;
+                                /**
+                                 * Format: date-time
+                                 * @description When the team closed the feedback; null while it is open.
+                                 * @example 2026-11-26T09:00:00+00:00
+                                 * @example 2026-11-26T09:00:00+00:00
+                                 */
+                                closedAt?: ((string | null) | null) | null;
+                                /**
+                                 * Format: date-time
+                                 * @description When the last message of the thread was written, the opening message included.
+                                 * @example 2026-11-25T10:00:00+00:00
+                                 * @example 2026-11-25T10:00:00+00:00
+                                 */
+                                lastMessageAt?: string | null;
+                                /**
+                                 * @description Who wrote the last message of the thread: CUSTOMER for this account, TEAM for the Stream Estate team.
+                                 * @example TEAM
+                                 * @example TEAM
+                                 * @enum {string|null}
+                                 */
+                                lastAuthor?: "CUSTOMER" | "TEAM" | null;
+                            };
+                        }[];
+                    };
+                    "application/json": components["schemas"]["FeedbackSummary"][];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["Error.jsonapi"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The status is not one of the listed values. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    reportFeedback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The new Feedback resource */
+        requestBody: {
+            content: {
+                "application/vnd.api+json": components["schemas"]["Feedback.FeedbackInput.jsonapi"];
+                "application/json": components["schemas"]["Feedback.FeedbackInput"];
+            };
+        };
+        responses: {
+            /** @description The feedback is recorded for the team, with its reference. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["Feedback.jsonapi"];
+                    "application/json": components["schemas"]["Feedback"];
+                };
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["Error.jsonapi"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["Error.jsonapi"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The message is empty, or a field is too long. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["ConstraintViolation.jsonapi"];
+                    "application/problem+json": components["schemas"]["ConstraintViolation"];
+                    "application/json": components["schemas"]["ConstraintViolation"];
+                };
+            };
+            /** @description This account sent too much feedback. The error detail says how many seconds to wait. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getFeedback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Feedback id
+                 * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The feedback and its replies, oldest first. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["FeedbackThread.jsonapi"];
+                    "application/json": components["schemas"]["FeedbackThread"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["Error.jsonapi"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description This account sent no feedback with this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    replyToFeedback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Feedback id
+                 * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** @description The new FeedbackReply resource */
+        requestBody: {
+            content: {
+                "application/vnd.api+json": components["schemas"]["FeedbackReply.FeedbackReplyInput.jsonapi"];
+                "application/json": components["schemas"]["FeedbackReply.FeedbackReplyInput"];
+            };
+        };
+        responses: {
+            /** @description The reply is recorded in the thread, which waits for the team again. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["FeedbackReply.jsonapi"];
+                    "application/json": components["schemas"]["FeedbackReply"];
+                };
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["Error.jsonapi"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["Error.jsonapi"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description This account sent no feedback with this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The feedback is closed and takes no more replies; send a new feedback instead. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The message is empty or too long. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["ConstraintViolation.jsonapi"];
+                    "application/problem+json": components["schemas"]["ConstraintViolation"];
+                    "application/json": components["schemas"]["ConstraintViolation"];
+                };
+            };
+            /** @description This account sent too much feedback. The error detail says how many seconds to wait. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     listAlerts: {
         parameters: {
             query?: {
@@ -8061,7 +9355,7 @@ export interface operations {
                                 readonly signingKeyHint?: string | null;
                                 /**
                                  * Format: uuid
-                                 * @description Public unique identifier (UUID).
+                                 * @description Unique id of the resource.
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  */
@@ -8174,7 +9468,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description An error occurred */
+            /** @description The request cannot be applied. Among other causes: a rule the destination cannot carry, no destination to deliver to, or you already hold 5,000 alerts, the most you can hold. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -8299,7 +9593,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description An error occurred */
+            /** @description The request cannot be applied. Among other causes: a body naming the rules or the destination, if the destination cannot carry a rule, such as MERGED on email. An update leaving the alert enabled with no destination of its own, if your account has no default destination. Sending notificationDestination as null, if your account has no default destination, even for a disabled alert. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -8434,14 +9728,14 @@ export interface operations {
                                 scope: "PROPERTY" | "LISTING";
                                 /**
                                  * Format: date-time
-                                 * @description Date this event was processed for delivery, null while it is still queued. An event still null 24 hours after it was created will not be sent. A processed event has no notification when the alert is no longer active, or when no delivery destination could be resolved, or when the destination cannot carry the event type. Events matching none of the alert notification rules are never listed here.
+                                 * @description Date this event was processed for delivery, null while it is still queued. An event still null 24 hours after it was created will not be sent. Among other cases, a processed event sends nothing if the alert is inactive or the destination cannot carry the event type. It also sends nothing when neither the alert nor your account has a destination. Events matching none of the alert notification rules are never listed here.
                                  * @example 2026-07-28T09:15:00+00:00
                                  * @example 2026-07-28T09:15:00+00:00
                                  */
                                 notifiedAt?: string | null;
                                 /**
                                  * Format: uuid
-                                 * @description Public unique identifier (UUID).
+                                 * @description Unique id of the resource.
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  */
@@ -8601,7 +9895,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The estimate */
+            /** @description The estimate, a rough figure that counts new properties only. A new alert also notifies, in its first days, matching properties already on the market; the estimate leaves them out. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -8610,7 +9904,7 @@ export interface operations {
                     "application/json": components["schemas"]["AlertForecast"];
                 };
             };
-            /** @description Invalid input */
+            /** @description The body carries a field the estimate does not accept */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -8665,7 +9959,7 @@ export interface operations {
                 district_id?: number[];
                 /** @description Neighborhood IDs filter (multi-value). */
                 neighborhood_id?: number[];
-                /** @description Warehouse event type filter (multi-value). */
+                /** @description Event type filter (multi-value). */
                 event_type?: ("CREATED" | "UPDATED" | "EXPIRED" | "REACTIVATED")[];
                 /** @description Inclusive start date for event_at. */
                 event_at_from?: string;
@@ -8840,7 +10134,7 @@ export interface operations {
                                 readonly lastErrorMessage?: string | null;
                                 /**
                                  * Format: uuid
-                                 * @description Public unique identifier (UUID).
+                                 * @description Unique id of the resource.
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  */
@@ -8967,7 +10261,7 @@ export interface operations {
                                 propertyId?: string | null;
                                 /**
                                  * Format: uuid
-                                 * @description Public unique identifier (UUID).
+                                 * @description Unique id of the resource.
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  */
@@ -9251,7 +10545,7 @@ export interface operations {
                                 centroid?: components["schemas"]["GeoJsonGeometry"] | null;
                                 /**
                                  * Format: uuid
-                                 * @description Public unique identifier (UUID).
+                                 * @description Unique id of the resource.
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  */
@@ -9392,7 +10686,7 @@ export interface operations {
                                 centroid?: components["schemas"]["GeoJsonGeometry"] | null;
                                 /**
                                  * Format: uuid
-                                 * @description Public unique identifier (UUID).
+                                 * @description Unique id of the resource.
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  */
@@ -9469,7 +10763,7 @@ export interface operations {
         parameters: {
             query: {
                 /**
-                 * @description Search query string (minimum 1 character): a name, a postal code prefix, the code of an administrative subregion (a French department number such as 83), or a usual abbreviation such as PACA.
+                 * @description Search text of at least 1 character. It can be a name, a postal code prefix, a subregion code such as the French department number 83, or an abbreviation such as PACA.
                  * @example paris
                  */
                 query: string;
@@ -9595,7 +10889,7 @@ export interface operations {
                                 };
                                 /**
                                  * Format: uuid
-                                 * @description Public unique identifier (UUID).
+                                 * @description Unique id of the resource.
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  */
@@ -9636,7 +10930,7 @@ export interface operations {
             /** @description Search results matching the criteria */
             200: {
                 headers: {
-                    /** @description Credits this call cost. A search that matches nothing costs nothing and reports 0. Sent only when your plan charges credits per call. */
+                    /** @description Credits this call was charged. A search that matches nothing costs nothing and reports 0. Sent only when your plan charges credits per call, and for a charge above 0 only once it is recorded; your credit balance is authoritative. */
                     "X-Credits-Charged"?: string;
                     [name: string]: unknown;
                 };
@@ -9705,7 +10999,7 @@ export interface operations {
             /** @description The property */
             200: {
                 headers: {
-                    /** @description Credits this call cost. A flat price per property read. Sent only when your plan charges credits per call. */
+                    /** @description Credits this call was charged. A flat price per property read. Sent only when your plan charges credits per call, and for a charge above 0 only once it is recorded; your credit balance is authoritative. */
                     "X-Credits-Charged"?: string;
                     [name: string]: unknown;
                 };
@@ -9762,7 +11056,7 @@ export interface operations {
             /** @description The property published at the URL */
             200: {
                 headers: {
-                    /** @description Credits this call cost. A URL we do not know answers 404 and costs nothing. Sent only when your plan charges credits per call. */
+                    /** @description Credits this call was charged. A URL we do not know answers 404 and costs nothing. Sent only when your plan charges credits per call, and for a charge above 0 only once it is recorded; your credit balance is authoritative. */
                     "X-Credits-Charged"?: string;
                     [name: string]: unknown;
                 };
@@ -9835,7 +11129,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The resolution, found or not */
+            /** @description The resolution, found or not. Show EXACT and HIGH as the address, and MEDIUM and LOW as a probable address; NONE means nothing was found. Beta: the confidence bands may change. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -9891,7 +11185,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description A source did not answer; retry later */
+            /** @description The address cannot be resolved now; retry later */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -9988,7 +11282,7 @@ export interface operations {
                                 name?: string;
                                 /**
                                  * Format: uuid
-                                 * @description Public unique identifier (UUID).
+                                 * @description Unique id of the resource.
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  */
@@ -10109,7 +11403,7 @@ export interface operations {
                                 domain?: string;
                                 /**
                                  * Format: uuid
-                                 * @description Public unique identifier (UUID).
+                                 * @description Unique id of the resource.
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                                  */
@@ -10291,13 +11585,638 @@ export interface operations {
             };
         };
     };
+    listWatchlist: {
+        parameters: {
+            query?: {
+                /** @description The collection page number */
+                page?: number;
+                /** @description The number of items per page */
+                size?: number;
+                /** @description Only the watches filed under this alert. */
+                alertId?: string;
+                /** @description Only the watches of these properties, at most 100. */
+                "propertyId[]"?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Watch collection */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["JsonApiCollectionBaseSchema"] & {
+                        data?: {
+                            /**
+                             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                             */
+                            id: string;
+                            /**
+                             * @example Watch
+                             * @example Watch
+                             */
+                            type: string;
+                            attributes?: {
+                                /**
+                                 * @description Id of the watched property. After a merge, the id of the property it was merged into.
+                                 * @default
+                                 * @example 0198f5c4-3b0a-7c1e-9d2f-4a5b6c7d8e9f
+                                 * @example 0198f5c4-3b0a-7c1e-9d2f-4a5b6c7d8e9f
+                                 */
+                                readonly propertyId: string;
+                                /**
+                                 * @description Id of the alert this watch is filed under; absent when it is filed under none.
+                                 * @example 0198f5c4-1a2b-7c3d-8e4f-5a6b7c8d9e0f
+                                 * @example 0198f5c4-1a2b-7c3d-8e4f-5a6b7c8d9e0f
+                                 */
+                                readonly alertId?: string | null;
+                                /**
+                                 * @description Whether the watched property has left the market. The watch stays, and a rule can notify you when the property returns.
+                                 * @default false
+                                 * @example false
+                                 * @example false
+                                 */
+                                readonly expired: boolean;
+                                /**
+                                 * @description Whether the watch notifies. Enabling it again starts from the property as it is then.
+                                 * @default true
+                                 * @example true
+                                 * @example true
+                                 */
+                                readonly enabled: boolean;
+                                /** @description Notification configuration; absent for a watch that only keeps the property in your list. */
+                                readonly notificationConfig?: components["schemas"]["AlertNotificationConfig"] | null;
+                                /**
+                                 * @description Webhook signing key. Present only when this request created the first webhook destination of your account; store it securely, it cannot be retrieved again
+                                 * @example whsec_abc123...
+                                 * @example whsec_abc123...
+                                 */
+                                readonly signingKey?: string | null;
+                                /**
+                                 * @description A short fingerprint of the signing key returned above (the first 8 hex characters of its sha256). Keep it: it is what identifies your active key later, and your dashboard shows the same value.
+                                 * @example b75b1473
+                                 * @example b75b1473
+                                 */
+                                readonly signingKeyHint?: string | null;
+                                /**
+                                 * Format: uuid
+                                 * @description Unique id of the resource.
+                                 * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                                 * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                                 */
+                                readonly _id?: string;
+                                /**
+                                 * Format: date-time
+                                 * @description Creation date.
+                                 * @example 2026-01-15T10:30:00+00:00
+                                 * @example 2026-01-15T10:30:00+00:00
+                                 */
+                                readonly createdAt?: string | null;
+                                /**
+                                 * Format: date-time
+                                 * @description Last update date.
+                                 * @example 2026-05-20T14:45:00+00:00
+                                 * @example 2026-05-20T14:45:00+00:00
+                                 */
+                                readonly updatedAt?: string | null;
+                            };
+                            relationships?: {
+                                eventDestination?: {
+                                    /**
+                                     * @example {
+                                     *       "type": "EventDestination",
+                                     *       "id": "/eventDestinations/3fa85f64-5717-4562-b3fc-2c963f66afa6"
+                                     *     }
+                                     * @example {
+                                     *       "type": "EventDestination",
+                                     *       "id": "/eventDestinations/3fa85f64-5717-4562-b3fc-2c963f66afa6"
+                                     *     }
+                                     */
+                                    data?: null | {
+                                        /**
+                                         * @example EventDestination
+                                         * @example EventDestination
+                                         */
+                                        type: string;
+                                        /**
+                                         * Format: iri-reference
+                                         * @example /eventDestinations/3fa85f64-5717-4562-b3fc-2c963f66afa6
+                                         * @example /eventDestinations/3fa85f64-5717-4562-b3fc-2c963f66afa6
+                                         */
+                                        id: string;
+                                    };
+                                };
+                            };
+                        }[];
+                        /** @description Related resources requested via the "include" query parameter. */
+                        readonly included?: components["schemas"]["EventDestination.jsonapi"][];
+                    };
+                    "application/json": components["schemas"]["Watch"][];
+                };
+            };
+            /** @description More than 100 property ids, or a filter value that is not an id. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["Error.jsonapi"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    createWatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The new Watch resource */
+        requestBody: {
+            content: {
+                "application/vnd.api+json": components["schemas"]["Watch.WatchCreateInput.jsonapi"];
+                "application/json": components["schemas"]["Watch.WatchCreateInput"];
+            };
+        };
+        responses: {
+            /** @description Watch resource created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["Watch.jsonapi"];
+                    "application/json": components["schemas"]["Watch"];
+                };
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["Error.jsonapi"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["Error.jsonapi"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The property, or the alert named by alertId, does not exist. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description You already watch this property under this alert, or under none; the message names that watch. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request cannot be applied, for example NEW_MATCH at PROPERTY scope. A watchlist that holds 10,000 watches also returns 422, even for a property you already watch. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["ConstraintViolation.jsonapi"];
+                    "application/problem+json": components["schemas"]["ConstraintViolation"];
+                    "application/json": components["schemas"]["ConstraintViolation"];
+                };
+            };
+        };
+    };
+    getWatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Watch identifier
+                 * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Watch resource */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["Watch.jsonapi"];
+                    "application/json": components["schemas"]["Watch"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["Error.jsonapi"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["Error.jsonapi"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    updateWatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Watch identifier
+                 * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** @description The updated Watch resource */
+        requestBody: {
+            content: {
+                "application/vnd.api+json": components["schemas"]["Watch.WatchUpdateInput.jsonapi"];
+                "application/json": components["schemas"]["Watch.WatchUpdateInput.partial"];
+            };
+        };
+        responses: {
+            /** @description Watch resource updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["Watch.jsonapi"];
+                    "application/json": components["schemas"]["Watch"];
+                };
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["Error.jsonapi"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["Error.jsonapi"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["Error.jsonapi"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The move merges two watches that both have rules but differ in enabled state or destination; the message names the watch already there. Or the property merged into another one during the update; a retry succeeds. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An error occurred */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["ConstraintViolation.jsonapi"];
+                    "application/problem+json": components["schemas"]["ConstraintViolation"];
+                    "application/json": components["schemas"]["ConstraintViolation"];
+                };
+            };
+        };
+    };
+    deleteWatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Watch identifier
+                 * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Watch resource deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["Error.jsonapi"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["Error.jsonapi"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The property was merged into another one during the removal; a retry succeeds. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listWatchEvents: {
+        parameters: {
+            query?: {
+                /** @description The collection page number */
+                page?: number;
+                /** @description Sort events by creation date. Accepts asc or desc. */
+                "order[createdAt]"?: "asc" | "desc";
+                /**
+                 * @description Only events created on or before this date.
+                 * @example 2026-01-31
+                 */
+                "createdAt[before]"?: string;
+                /**
+                 * @description Only events created strictly before this date.
+                 * @example 2026-01-31
+                 */
+                "createdAt[strictly_before]"?: string;
+                /**
+                 * @description Only events created on or after this date.
+                 * @example 2026-01-01
+                 */
+                "createdAt[after]"?: string;
+                /**
+                 * @description Only events created strictly after this date.
+                 * @example 2026-01-01
+                 */
+                "createdAt[strictly_after]"?: string;
+            };
+            header?: never;
+            path: {
+                /**
+                 * @description Watch id
+                 * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                 */
+                watchId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description WatchEvent collection */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["JsonApiCollectionBaseSchema"] & {
+                        data?: {
+                            /**
+                             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                             */
+                            id: string;
+                            /**
+                             * @example WatchEvent
+                             * @example WatchEvent
+                             */
+                            type: string;
+                            attributes?: {
+                                /**
+                                 * Format: iri-reference
+                                 * @description The watch of this event.
+                                 * @example https://example.com/
+                                 * @example https://example.com/
+                                 */
+                                watch?: string;
+                                /**
+                                 * @description What happened to the property.
+                                 * @example PRICE_CHANGE
+                                 * @example PRICE_CHANGE
+                                 * @enum {string}
+                                 */
+                                eventType?: "NEW_MATCH" | "PRICE_CHANGE" | "OTHER_CHANGE" | "EXPIRED" | "REACTIVATED" | "MERGED";
+                                /**
+                                 * @description What this event is about, matching the scope of the rule that produced it. PROPERTY: the property did something. LISTING: one advert of it did.
+                                 * @default PROPERTY
+                                 * @example PROPERTY
+                                 * @example PROPERTY
+                                 * @enum {string}
+                                 */
+                                scope: "PROPERTY" | "LISTING";
+                                /**
+                                 * Format: date-time
+                                 * @description Date the event was processed for delivery; null while the event waits in the queue. Among other cases, a processed event sends nothing if the watch is inactive or the destination cannot carry the event type. It also sends nothing when neither the watch nor your account has a destination.
+                                 * @example 2026-07-28T09:15:00+00:00
+                                 * @example 2026-07-28T09:15:00+00:00
+                                 */
+                                notifiedAt?: string | null;
+                                /**
+                                 * Format: uuid
+                                 * @description Unique id of the resource.
+                                 * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                                 * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                                 */
+                                readonly _id?: string;
+                                /**
+                                 * Format: date-time
+                                 * @description Creation date.
+                                 * @example 2026-01-15T10:30:00+00:00
+                                 * @example 2026-01-15T10:30:00+00:00
+                                 */
+                                readonly createdAt?: string | null;
+                                /**
+                                 * Format: date-time
+                                 * @description Last update date.
+                                 * @example 2026-05-20T14:45:00+00:00
+                                 * @example 2026-05-20T14:45:00+00:00
+                                 */
+                                readonly updatedAt?: string | null;
+                            };
+                            relationships?: {
+                                property?: {
+                                    /**
+                                     * @example {
+                                     *       "type": "Property",
+                                     *       "id": "/propertys/3fa85f64-5717-4562-b3fc-2c963f66afa6"
+                                     *     }
+                                     * @example {
+                                     *       "type": "Property",
+                                     *       "id": "/propertys/3fa85f64-5717-4562-b3fc-2c963f66afa6"
+                                     *     }
+                                     */
+                                    data?: null | {
+                                        /**
+                                         * @example Property
+                                         * @example Property
+                                         */
+                                        type: string;
+                                        /**
+                                         * Format: iri-reference
+                                         * @example /propertys/3fa85f64-5717-4562-b3fc-2c963f66afa6
+                                         * @example /propertys/3fa85f64-5717-4562-b3fc-2c963f66afa6
+                                         */
+                                        id: string;
+                                    };
+                                };
+                            };
+                        }[];
+                        /** @description Related resources requested via the "include" query parameter. */
+                        readonly included?: components["schemas"]["PropertySearchResult.jsonapi"][];
+                    };
+                    "application/json": components["schemas"]["WatchEvent"][];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["Error.jsonapi"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getWatchEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Watch id
+                 * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                 */
+                watchId: string;
+                /**
+                 * @description Event id
+                 * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description WatchEvent resource */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["WatchEvent.jsonapi"];
+                    "application/json": components["schemas"]["WatchEvent"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["Error.jsonapi"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["Error.jsonapi"];
+                    "application/problem+json": components["schemas"]["Error"];
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     alertEventWebhook: {
         parameters: {
             query?: never;
             header: {
                 /** @description Unix timestamp (seconds, UTC) when the request was signed. Included in the signed payload — reject requests with a stale timestamp to prevent replays. */
                 "X-Webhook-Timestamp": string;
-                /** @description sha256={hex_hmac} — HMAC-SHA256 of {X-Webhook-Timestamp}.{raw_body} using your account signing key. */
+                /** @description sha256={hex_hmac} — HMAC-SHA256 of {X-Webhook-Timestamp}.{raw_body} using your account signing key. The signing key is returned once, on the response that creates the first webhook destination of your account. Rotate it from your dashboard. */
                 "X-Webhook-Signature": string;
                 /** @description Always StreamEstate-Webhook/1.0. */
                 "User-Agent": string;
@@ -10305,7 +12224,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        /** @description Signed alert event payload. */
+        /** @description Signed alert event payload. The same event may arrive more than once: use eventId as your idempotency key. */
         requestBody: {
             content: {
                 /**
@@ -10314,7 +12233,8 @@ export interface operations {
                  *       "eventId": "01926b8a-7c1d-7f3a-9b2e-5a8f4d6c1e90",
                  *       "alert": {
                  *         "id": "01926b8a-5d2c-7b1e-8a4f-9c3d2e1b7a05",
-                 *         "name": "Paris 2-bed under 2k"
+                 *         "name": "Paris 2-bed under 2k",
+                 *         "kind": "MARKET"
                  *       },
                  *       "listing": {
                  *         "id": "019dedb1-ff41-7e5a-bd16-6900cbd8c004"
@@ -10606,11 +12526,16 @@ export interface operations {
                     alert: {
                         /**
                          * Format: uuid
-                         * @description Id of the alert that matched.
+                         * @description Id of the alert that matched, or of the watch.
                          */
                         id: string;
-                        /** @description Name of the alert that matched. Null when the alert has no name. */
+                        /** @description Name of the alert that matched. Null when the alert has no name, and for a watch. */
                         name: string | null;
+                        /**
+                         * @description MARKET for an alert, WATCH for a watch of your watchlist.
+                         * @enum {string}
+                         */
+                        kind: "MARKET" | "WATCH";
                     };
                     listing: {
                         /**
@@ -10619,7 +12544,7 @@ export interface operations {
                          */
                         id: string;
                     };
-                    /** @description Full property representation: the body GET /properties/{id} returns for the property's own id, with fields that have no value present as null. Embedded so you can ingest the match without an extra (billed) API call. It reflects the freshest indexed state at delivery time, not a point-in-time snapshot of the event. */
+                    /** @description Full property representation: the body GET /properties/{id} returns for the property's own id, with fields that have no value present as null. Embedded so you can process the match without an extra (billed) API call. It reflects the property's state at delivery time, not a point-in-time snapshot of the event. */
                     data: {
                         [key: string]: unknown;
                     };
@@ -10634,7 +12559,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Any non-2xx status (and any timeout or connection error) is treated as a delivery failure and triggers a retry. */
+            /** @description Any other status, a timeout or a connection error is a delivery failure. The event is then retried up to 3 times with exponential back-off. */
             default: {
                 headers: {
                     [name: string]: unknown;
