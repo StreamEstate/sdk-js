@@ -4022,12 +4022,33 @@ export interface components {
             /** @description GeoJSON (RFC 7946) point. null when no coordinates are known. */
             geometry?: components["schemas"]["GeoJsonGeometry"] | null;
             /**
-             * @description How precise geometry is. PRECISE (house number) and STREET: the advert's own point, at the level its source declares, not verified by us. NEIGHBORHOOD, DISTRICT, CITY: the centre of that area. UNKNOWN: no level is known. When geometry is null, the level is the one the advert declares.
+             * @description How precise geometry is. PRECISE (house number) and STREET: the advert's own point, at the level its source declares, not verified by us. NEIGHBORHOOD, DISTRICT, CITY: the centre of that area. UNKNOWN: no level is known. When geometry is null, the level is UNKNOWN when the advert declares none or its point is set aside, else the level the advert declares.
              * @example NEIGHBORHOOD
              * @example NEIGHBORHOOD
              * @enum {string|null}
              */
             accuracy?: "PRECISE" | "STREET" | "CITY" | "UNKNOWN" | "NEIGHBORHOOD" | "DISTRICT" | null;
+            /**
+             * @description Location level the advert declares, whatever geometry shows. null when the advert declares none.
+             * @example CITY
+             * @example CITY
+             * @enum {string|null}
+             */
+            sourceAccuracy?: "PRECISE" | "STREET" | "CITY" | "UNKNOWN" | "NEIGHBORHOOD" | "DISTRICT" | null;
+            /**
+             * @description Level of the area whose centre we placed the property at, instead of the advert's own point. It is null when geometry is the advert's own point or is null. A PRECISE or STREET point in no commune, or more than 10 km from the advert's city, can be replaced by the city's centre.
+             * @example NEIGHBORHOOD
+             * @example NEIGHBORHOOD
+             * @enum {string|null}
+             */
+            computedAccuracy?: "PRECISE" | "STREET" | "CITY" | "UNKNOWN" | "NEIGHBORHOOD" | "DISTRICT" | null;
+            /**
+             * @description How we placed the property when computedAccuracy is set. CENTROID: the centre of that area. null when computedAccuracy is null.
+             * @example CENTROID
+             * @example CENTROID
+             * @enum {string|null}
+             */
+            computedBy?: "CENTROID" | null;
             /**
              * @description Free-form street address of the property.
              * @example 10 rue Eugène Sue
@@ -6807,6 +6828,18 @@ export interface components {
              *     ]
              */
             accuracy?: ("PRECISE" | "STREET" | "CITY" | "UNKNOWN" | "NEIGHBORHOOD" | "DISTRICT")[];
+            /**
+             * @description Allowed levels of the area whose centre we placed the property at. Empty = no filter. A property placed at the advert's own point never matches.
+             * @example [
+             *       "NEIGHBORHOOD",
+             *       "CITY"
+             *     ]
+             * @example [
+             *       "NEIGHBORHOOD",
+             *       "CITY"
+             *     ]
+             */
+            computedAccuracy?: ("PRECISE" | "STREET" | "CITY" | "UNKNOWN" | "NEIGHBORHOOD" | "DISTRICT")[];
         };
         LocationsSet: {
             /**
@@ -12420,6 +12453,9 @@ export interface operations {
                  *               ]
                  *             },
                  *             "accuracy": "NEIGHBORHOOD",
+                 *             "sourceAccuracy": "CITY",
+                 *             "computedAccuracy": "NEIGHBORHOOD",
+                 *             "computedBy": "CENTROID",
                  *             "address": "10 rue Eugène Sue",
                  *             "countryCode": "FR",
                  *             "city": {
