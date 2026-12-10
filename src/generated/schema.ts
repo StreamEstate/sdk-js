@@ -248,26 +248,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/analytics/listings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get aggregated listing analytics
-         * @description Query listing market data with filters, grouping, time buckets, and aggregate metrics.
-         */
-        get: operations["getListingAnalytics"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/event-notifications": {
         parameters: {
             query?: never;
@@ -2005,7 +1985,7 @@ export interface components {
              */
             status?: string | null;
             /**
-             * @description Number of API calls made with this key over the period.
+             * @description Number of successful API calls made with this key over the period.
              * @example 31540
              * @example 31540
              */
@@ -2026,7 +2006,7 @@ export interface components {
              */
             channel?: "DIRECT" | "MCP";
             /**
-             * @description Number of API calls issued through this channel over the period.
+             * @description Number of successful API calls issued through this channel over the period.
              * @example 26310
              * @example 26310
              */
@@ -2053,7 +2033,7 @@ export interface components {
              */
             routeType?: "search" | "analytics" | "mcp" | "other";
             /**
-             * @description Number of API calls made to this route over the period.
+             * @description Number of successful API calls made to this route over the period.
              * @example 26310
              * @example 26310
              */
@@ -2132,7 +2112,7 @@ export interface components {
              */
             period?: string;
             /**
-             * @description Number of API calls made during this bucket.
+             * @description Number of successful API calls made during this bucket.
              * @example 1620
              * @example 1620
              */
@@ -2182,7 +2162,7 @@ export interface components {
         };
         ApiUsageTotals: {
             /**
-             * @description Total number of API calls over the period.
+             * @description Total number of successful API calls over the period. A request that returned an error is not counted.
              * @example 48230
              * @example 48230
              */
@@ -2452,50 +2432,65 @@ export interface components {
              */
             readonly instance?: string | null;
         };
+        /** @description Refused request: the errors that caused the refusal. */
         "ConstraintViolation.jsonapi": {
-            /**
-             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
-             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
-             */
-            id: string;
-            /**
-             * @example ConstraintViolation
-             * @example ConstraintViolation
-             */
-            type: string;
-            attributes?: {
+            /** @description One entry for each rule that refused a value, or a single entry for an error that points at no value. */
+            errors: {
                 /**
-                 * @description HTTP status code applicable to this problem.
-                 * @default 422
+                 * @description Human-readable explanation of why the value was refused.
+                 * @example This value should not be blank.
+                 * @example This value should not be blank.
+                 */
+                detail: string;
+                /**
+                 * @description Identifier of the rule the value failed. An error that points at no value carries its status code instead. Absent when the rule has none.
+                 * @example c1051bb4-d103-4f74-8988-acbcafc7fdc3
+                 * @example c1051bb4-d103-4f74-8988-acbcafc7fdc3
+                 */
+                code?: string;
+                /** @description The request element that caused the error. Absent when the error points at no value. */
+                source?: {
+                    /**
+                     * @description Location of the refused value, such as data/attributes/name, or data when the error concerns the whole request.
+                     * @example data/attributes/name
+                     * @example data/attributes/name
+                     */
+                    pointer: string;
+                };
+                /**
+                 * @description Reference of the error kind. Present only when the error points at no value.
+                 * @example /errors/422
+                 * @example /errors/422
+                 */
+                id?: string;
+                /**
+                 * @description Short summary of the error. Present only when the error points at no value.
+                 * @example An error occurred
+                 * @example An error occurred
+                 */
+                title?: string;
+                /**
+                 * @description HTTP status code. Present only when the error points at no value.
                  * @example 422
                  * @example 422
                  */
-                status: number;
+                status?: number;
                 /**
-                 * @description Human-readable explanation specific to this occurrence.
-                 * @example name: This value should not be blank.
-                 * @example name: This value should not be blank.
+                 * @description Reference of the error kind. Present only when the error points at no value.
+                 * @example /errors/422
+                 * @example /errors/422
                  */
-                readonly detail?: string;
-                /**
-                 * @description URI reference identifying the problem type.
-                 * @example /validation_errors/c1051bb4-d103-4f74-8988-acbcafc7fdc3
-                 * @example /validation_errors/c1051bb4-d103-4f74-8988-acbcafc7fdc3
-                 */
-                readonly _type?: string;
-                /**
-                 * @description Short, human-readable summary of the problem.
-                 * @example Validation Failed
-                 * @example Validation Failed
-                 */
-                readonly title?: string | null;
-                /**
-                 * @description URI reference identifying the specific occurrence.
-                 * @example /alerts
-                 * @example /alerts
-                 */
-                readonly instance?: string | null;
-            };
+                type?: string;
+                /** @description Links about the error kind. Present only when the error points at no value. */
+                links?: {
+                    /**
+                     * @description Reference of the error kind.
+                     * @example /errors/422
+                     * @example /errors/422
+                     */
+                    type?: string;
+                };
+            }[];
         };
         DateMutationRange: {
             /**
@@ -3562,78 +3557,6 @@ export interface components {
              * @example https://cdn.stream.estate/storage/properties/2026/10/14/01/0199a4c2-7a2b-7f3c-9d5e-4a0b8f6e3c12.webp
              */
             url: string;
-        };
-        ListingAnalytics: {
-            meta?: components["schemas"]["ListingAnalyticsMeta"];
-            data?: components["schemas"]["ListingAnalyticsDataItem"][];
-        };
-        "ListingAnalytics.jsonapi": {
-            /**
-             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
-             * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
-             */
-            id: string;
-            /**
-             * @example ListingAnalytics
-             * @example ListingAnalytics
-             */
-            type: string;
-            attributes?: {
-                meta?: components["schemas"]["ListingAnalyticsMeta"];
-                data?: components["schemas"]["ListingAnalyticsDataItem"][];
-            };
-        };
-        ListingAnalyticsDataItem: {
-            /**
-             * @description Grouping dimensions this row is aggregated by.
-             * @example {
-             *       "city_id": 75056,
-             *       "property_type": "FLAT"
-             *     }
-             * @example {
-             *       "city_id": 75056,
-             *       "property_type": "FLAT"
-             *     }
-             */
-            group?: {
-                [key: string]: boolean | number | string | null;
-            };
-            /**
-             * @description Aggregated metric values for this group.
-             * @example {
-             *       "count": 1284,
-             *       "avg:price": 612500,
-             *       "avg:price_per_sqm": 11240.5
-             *     }
-             * @example {
-             *       "count": 1284,
-             *       "avg:price": 612500,
-             *       "avg:price_per_sqm": 11240.5
-             *     }
-             */
-            metrics?: {
-                [key: string]: number | null;
-            };
-        };
-        ListingAnalyticsMeta: {
-            /**
-             * @description Number of events the aggregation is computed from.
-             * @example 18452
-             * @example 18452
-             */
-            sample_size?: number;
-            /**
-             * @description Earliest event timestamp included in the sample.
-             * @example 2026-01-01T00:00:00Z
-             * @example 2026-01-01T00:00:00Z
-             */
-            min_event_at?: string | null;
-            /**
-             * @description Latest event timestamp included in the sample.
-             * @example 2026-03-31T23:59:59Z
-             * @example 2026-03-31T23:59:59Z
-             */
-            max_event_at?: string | null;
         };
         ListingMarketing: {
             /**
@@ -9976,100 +9899,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-        };
-    };
-    getListingAnalytics: {
-        parameters: {
-            query?: {
-                /** @description Property type filter (multi-value). */
-                property_type?: ("FLAT" | "HOUSE" | "BUILDING" | "PARKING" | "OFFICE" | "LAND" | "SHOP" | "COMMERCIAL_PREMISES")[];
-                /** @description Transaction type filter. */
-                transaction_type?: "SELL" | "RENT";
-                /** @description City IDs filter (multi-value). */
-                city_id?: number[];
-                /** @description District IDs filter (multi-value). */
-                district_id?: number[];
-                /** @description Neighborhood IDs filter (multi-value). */
-                neighborhood_id?: number[];
-                /** @description Event type filter (multi-value). */
-                event_type?: ("CREATED" | "UPDATED" | "EXPIRED" | "REACTIVATED")[];
-                /** @description Inclusive start date for event_at. */
-                event_at_from?: string;
-                /** @description Inclusive end date for event_at. */
-                event_at_to?: string;
-                /** @description Minimum displayed price filter. */
-                price_min?: number;
-                /** @description Maximum displayed price filter. */
-                price_max?: number;
-                /** @description Minimum displayed area filter. */
-                area_min?: number;
-                /** @description Maximum displayed area filter. */
-                area_max?: number;
-                /** @description Minimum rooms filter. */
-                rooms_min?: number;
-                /** @description Maximum rooms filter. */
-                rooms_max?: number;
-                /** @description Minimum bedrooms filter. */
-                bedrooms_min?: number;
-                /** @description Maximum bedrooms filter. */
-                bedrooms_max?: number;
-                /** @description DPE energy rating filter (multi-value). */
-                dpe_energy_rating?: ("A" | "B" | "C" | "D" | "E" | "F" | "G")[];
-                /** @description Publisher type filter (multi-value). */
-                publisher_type?: ("PRIVATE_INDIVIDUAL" | "REAL_ESTATE_AGENCY" | "COMMERCIAL_AGENT" | "MANDATED_AGENT")[];
-                /** @description Bounding box minimum latitude. */
-                lat_min?: number;
-                /** @description Bounding box maximum latitude. */
-                lat_max?: number;
-                /** @description Bounding box minimum longitude. */
-                lng_min?: number;
-                /** @description Bounding box maximum longitude. */
-                lng_max?: number;
-                /** @description Categorical columns to group by (max 10 fields). Allowed fields: property_type, transaction_type, event_type, city_id, district_id, neighborhood_id, dpe_energy_rating, dpe_ghg_rating, publisher_type, price_currency, transaction_status, sale_type, mandate_type, condition, location_accuracy, heating_system, energy_carrier, source_id. */
-                group_by?: string[];
-                /** @description Optional event_at time bucket. */
-                time_bucket?: "day" | "week" | "month" | "quarter" | "year";
-                /** @description Aggregation metrics (max 20 metrics). Available functions: count, avg, median, min, max, percentile. Available fields for avg|median|min|max|percentile: price, price_displayed, price_per_sqm, area, area_displayed, rooms, bedrooms, days_between_events. Format: count | <function>:<field> | percentile:<field>:<p> (0 < p <= 100). */
-                metrics?: string[];
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description ListingAnalytics resource */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/vnd.api+json": components["schemas"]["ListingAnalytics.jsonapi"];
-                    "application/json": components["schemas"]["ListingAnalytics"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/vnd.api+json": components["schemas"]["Error.jsonapi"];
-                    "application/problem+json": components["schemas"]["Error"];
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/vnd.api+json": components["schemas"]["Error.jsonapi"];
-                    "application/problem+json": components["schemas"]["Error"];
-                    "application/json": components["schemas"]["Error"];
-                };
             };
         };
     };
