@@ -12080,6 +12080,8 @@ export interface operations {
                 "X-Webhook-Timestamp": string;
                 /** @description sha256={hex_hmac} — HMAC-SHA256 of {X-Webhook-Timestamp}.{raw_body} using your account signing key. The signing key is returned once, on the response that creates the first webhook destination of your account. Rotate it from your dashboard. */
                 "X-Webhook-Signature": string;
+                /** @description The event's id, equal to eventId in the body and the same on every delivery, so a repeat can be skipped on it. It is not signed: mark an id as processed only after the signature verifies and the body's eventId matches. */
+                "X-Webhook-Event-Id": string;
                 /** @description Always StreamEstate-Webhook/1.0. */
                 "User-Agent": string;
             };
@@ -12385,7 +12387,7 @@ export interface operations {
                     eventType: "NEW_MATCH" | "PRICE_CHANGE" | "OTHER_CHANGE" | "EXPIRED" | "REACTIVATED" | "MERGED";
                     /**
                      * Format: uuid
-                     * @description Unique identifier of this delivery. The same eventId may be delivered more than once on retry — use it as your idempotency key.
+                     * @description Id of the alert event, the same on every delivery of that event and equal to the X-Webhook-Event-Id header. Use it as your idempotency key.
                      */
                     eventId: string;
                     alert: {
