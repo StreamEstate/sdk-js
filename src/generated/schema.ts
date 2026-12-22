@@ -1523,7 +1523,7 @@ export interface components {
              * @example PRICE_CHANGE
              * @enum {string}
              */
-            eventType?: "NEW_MATCH" | "PRICE_CHANGE" | "OTHER_CHANGE" | "EXPIRED" | "REACTIVATED" | "MERGED";
+            eventType?: "NEW_MATCH" | "PRICE_CHANGE" | "OTHER_CHANGE" | "EXPIRED" | "REACTIVATED" | "MERGED" | "ARCHIVED";
             /**
              * @description What this event is about, matching the scope of the rule that produced it. PROPERTY: the property did something. LISTING: one advert of it did. Both name a listing, so this is the only field that tells them apart.
              * @default PROPERTY
@@ -1580,7 +1580,7 @@ export interface components {
                  * @example PRICE_CHANGE
                  * @enum {string}
                  */
-                eventType?: "NEW_MATCH" | "PRICE_CHANGE" | "OTHER_CHANGE" | "EXPIRED" | "REACTIVATED" | "MERGED";
+                eventType?: "NEW_MATCH" | "PRICE_CHANGE" | "OTHER_CHANGE" | "EXPIRED" | "REACTIVATED" | "MERGED" | "ARCHIVED";
                 /**
                  * @description What this event is about, matching the scope of the rule that produced it. PROPERTY: the property did something. LISTING: one advert of it did. Both name a listing, so this is the only field that tells them apart.
                  * @default PROPERTY
@@ -1713,12 +1713,12 @@ export interface components {
         };
         AlertNotificationRule: {
             /**
-             * @description Which event notifies. NEW_MATCH: the subject enters your search perimeter. PRICE_CHANGE: its price changes. OTHER_CHANGE: another attribute changes. EXPIRED: it leaves the market. REACTIVATED: it returns to the market, also when you were never told about it. Subscribe to both NEW_MATCH and REACTIVATED to hear of every subject entering your search. MERGED: a property you were told about is the same as another one, and merged into it. The event describes the property it merged into. MERGED exists at scope PROPERTY only, and only for an alert delivered by webhook. An event type with no rule never notifies, so add a rule for every event you want to receive. OTHER_CHANGE ignores a change of the coordinates or their accuracy alone; a change of address, city, district or neighborhood notifies.
+             * @description Which event notifies. NEW_MATCH: the subject enters your search perimeter. PRICE_CHANGE: its price changes. OTHER_CHANGE: another attribute changes. EXPIRED: it leaves the market. REACTIVATED: it returns to the market, also when you were never told about it. Subscribe to both NEW_MATCH and REACTIVATED to hear of every subject entering your search. MERGED: a property you were told about is the same as another one, and merged into it. The event describes the property it merged into. MERGED exists at scope PROPERTY only, and only for an alert delivered by webhook. ARCHIVED: a property of your watchlist was deleted from our records. No rule may name it yet. An event type with no rule never notifies, so add a rule for every event you want to receive. OTHER_CHANGE ignores a change of the coordinates or their accuracy alone; a change of address, city, district or neighborhood notifies.
              * @example PRICE_CHANGE
              * @example PRICE_CHANGE
              * @enum {string|null}
              */
-            eventType: "NEW_MATCH" | "PRICE_CHANGE" | "OTHER_CHANGE" | "EXPIRED" | "REACTIVATED" | "MERGED" | null;
+            eventType: "NEW_MATCH" | "PRICE_CHANGE" | "OTHER_CHANGE" | "EXPIRED" | "REACTIVATED" | "MERGED" | "ARCHIVED" | null;
             /**
              * @description What the notification talks about, and therefore how it will be grouped. PROPERTY (default): one notification per property — an identical change published on several listings of the same property notifies once. LISTING: one notification per listing, including cross-posts.
              * @default PROPERTY
@@ -3945,7 +3945,7 @@ export interface components {
             /** @description GeoJSON (RFC 7946) point. null when no coordinates are known. */
             geometry?: components["schemas"]["GeoJsonGeometry"] | null;
             /**
-             * @description How precise geometry is. PRECISE (house number) and STREET: the advert's own point, at the level its source declares, not verified by us. NEIGHBORHOOD, DISTRICT, CITY: the centre of that area. UNKNOWN: no level is known. When geometry is null, the level is UNKNOWN when the advert declares none or its point is set aside, else the level the advert declares.
+             * @description Level of geometry. When geometry is set and computedAccuracy is null, geometry is an advert's own point, not verified by us. Its level is the one the advert declares, or UNKNOWN when it declares none. When computedAccuracy is set, geometry is the centre of that area. When geometry is null, the level is UNKNOWN when the advert declares none or its point is set aside, else the level the advert declares.
              * @example NEIGHBORHOOD
              * @example NEIGHBORHOOD
              * @enum {string|null}
@@ -3959,7 +3959,7 @@ export interface components {
              */
             sourceAccuracy?: "PRECISE" | "STREET" | "CITY" | "UNKNOWN" | "NEIGHBORHOOD" | "DISTRICT" | null;
             /**
-             * @description Level of the area whose centre we placed the property at, instead of the advert's own point. It is null when geometry is the advert's own point or is null. A PRECISE or STREET point in no commune, or more than 10 km from the advert's city, can be replaced by the city's centre.
+             * @description Level of the area whose centre we placed the property at, instead of an advert's own point. It is null when geometry is an advert's own point or is null. It is set only when no advert of the property has a point we serve. Among the points we do not serve are points we found more than 10 km from their advert's city.
              * @example NEIGHBORHOOD
              * @example NEIGHBORHOOD
              * @enum {string|null}
@@ -4573,7 +4573,7 @@ export interface components {
             body?: components["schemas"]["BodySection"] | null;
             /** @description Pricing summary: headline price plus sale and rental fee breakdowns. */
             pricing?: components["schemas"]["PricingSection"] | null;
-            /** @description Location summary (geometry and administrative divisions). Coordinates are the property's own point when accuracy is PRECISE or STREET, otherwise the centre of the smallest known administrative division. */
+            /** @description Location summary (geometry and administrative divisions). Coordinates are an advert's own point when one is served, otherwise the centre of the smallest known administrative division. */
             location?: components["schemas"]["LocationSection"] | null;
             /** @description Pictures of the property, gathered from all its listings, each picture once. */
             pictures?: components["schemas"]["Listing.Picture"][];
@@ -6295,7 +6295,7 @@ export interface components {
              * @example PRICE_CHANGE
              * @enum {string}
              */
-            eventType?: "NEW_MATCH" | "PRICE_CHANGE" | "OTHER_CHANGE" | "EXPIRED" | "REACTIVATED" | "MERGED";
+            eventType?: "NEW_MATCH" | "PRICE_CHANGE" | "OTHER_CHANGE" | "EXPIRED" | "REACTIVATED" | "MERGED" | "ARCHIVED";
             /**
              * @description What this event is about, matching the scope of the rule that produced it. PROPERTY: the property did something. LISTING: one advert of it did.
              * @default PROPERTY
@@ -6359,7 +6359,7 @@ export interface components {
                  * @example PRICE_CHANGE
                  * @enum {string}
                  */
-                eventType?: "NEW_MATCH" | "PRICE_CHANGE" | "OTHER_CHANGE" | "EXPIRED" | "REACTIVATED" | "MERGED";
+                eventType?: "NEW_MATCH" | "PRICE_CHANGE" | "OTHER_CHANGE" | "EXPIRED" | "REACTIVATED" | "MERGED" | "ARCHIVED";
                 /**
                  * @description What this event is about, matching the scope of the rule that produced it. PROPERTY: the property did something. LISTING: one advert of it did.
                  * @default PROPERTY
@@ -9673,7 +9673,7 @@ export interface operations {
                                  * @example PRICE_CHANGE
                                  * @enum {string}
                                  */
-                                eventType?: "NEW_MATCH" | "PRICE_CHANGE" | "OTHER_CHANGE" | "EXPIRED" | "REACTIVATED" | "MERGED";
+                                eventType?: "NEW_MATCH" | "PRICE_CHANGE" | "OTHER_CHANGE" | "EXPIRED" | "REACTIVATED" | "MERGED" | "ARCHIVED";
                                 /**
                                  * @description What this event is about, matching the scope of the rule that produced it. PROPERTY: the property did something. LISTING: one advert of it did. Both name a listing, so this is the only field that tells them apart.
                                  * @default PROPERTY
@@ -11933,7 +11933,7 @@ export interface operations {
                                  * @example PRICE_CHANGE
                                  * @enum {string}
                                  */
-                                eventType?: "NEW_MATCH" | "PRICE_CHANGE" | "OTHER_CHANGE" | "EXPIRED" | "REACTIVATED" | "MERGED";
+                                eventType?: "NEW_MATCH" | "PRICE_CHANGE" | "OTHER_CHANGE" | "EXPIRED" | "REACTIVATED" | "MERGED" | "ARCHIVED";
                                 /**
                                  * @description What this event is about, matching the scope of the rule that produced it. PROPERTY: the property did something. LISTING: one advert of it did.
                                  * @default PROPERTY
