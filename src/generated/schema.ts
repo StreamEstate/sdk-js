@@ -3952,7 +3952,7 @@ export interface components {
              */
             accuracy?: "PRECISE" | "STREET" | "CITY" | "UNKNOWN" | "NEIGHBORHOOD" | "DISTRICT" | null;
             /**
-             * @description Location level the advert declares, whatever geometry shows. null when the advert declares none.
+             * @description Location level the advert declares, whatever geometry shows. null when the advert declares none, or when its point is only a placeholder.
              * @example CITY
              * @example CITY
              * @enum {string|null}
@@ -4821,7 +4821,7 @@ export interface components {
              * @example REF-AB42
              */
             reference?: string | null;
-            /** @description Most recently verified contact information for this publisher. */
+            /** @description The publisher's most recent contact on this property. A contact is left out when another one has all its usable phone and email details, and more. */
             contact?: components["schemas"]["Publisher.Contact"] | null;
         };
         ResolvedAddress: {
@@ -8185,7 +8185,7 @@ export interface components {
                  * @example REF-AB42
                  */
                 reference?: string | null;
-                /** @description Most recently verified contact information for this publisher. */
+                /** @description The publisher's most recent contact on this property. A contact is left out when another one has all its usable phone and email details, and more. */
                 contact?: components["schemas"]["Publisher.Contact"] | null;
             };
             relationships: {
