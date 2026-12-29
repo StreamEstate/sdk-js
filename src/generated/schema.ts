@@ -3613,7 +3613,7 @@ export interface components {
              */
             expiredAt?: string | null;
             /**
-             * @description Last date the listing was observed alive at the source (ISO 8601). Surfaces listing freshness for clients.
+             * @description Last date the listing was checked at its source, whether it was online or gone (ISO 8601).
              * @example 2026-05-12T08:30:00+00:00
              * @example 2026-05-12T08:30:00+00:00
              */
@@ -6792,7 +6792,7 @@ export interface components {
              */
             postalCodes?: string[];
             /**
-             * @description Country-native unique codes (INSEE in FR, BCE in BE, AGS in DE…). Scoped by the parent countryCode to avoid cross-country collisions.
+             * @description Country-native codes, such as INSEE codes in France, matched at every administrative level, from region to neighborhood. In France, some codes name both a department and a region: 75 is Paris and Nouvelle-Aquitaine. For those two levels, use ids (from GET /geo/autocomplete). For a municipality, use its own code (5 characters in France). Ignored without the parent countryCode.
              * @example [
              *       "75118"
              *     ]
@@ -7813,7 +7813,7 @@ export interface components {
                  */
                 expiredAt?: string | null;
                 /**
-                 * @description Last date the listing was observed alive at the source (ISO 8601). Surfaces listing freshness for clients.
+                 * @description Last date the listing was checked at its source, whether it was online or gone (ISO 8601).
                  * @example 2026-05-12T08:30:00+00:00
                  * @example 2026-05-12T08:30:00+00:00
                  */
