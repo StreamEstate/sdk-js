@@ -3820,7 +3820,7 @@ export interface components {
              */
             storage?: boolean | null;
             /**
-             * @description Variant transaction status, present only when it differs from property.transactionStatus.
+             * @description Variant transaction status, present only when it differs from property.transaction.status.
              * @example SOLD
              * @example SOLD
              * @enum {string|null}
@@ -4559,7 +4559,7 @@ export interface components {
              * @enum {string|null}
              */
             constructionStatus?: "OLD" | "NEW" | "UNDER_CONSTRUCTION" | null;
-            /** @description Transaction summary (type, status, mandate, saleType, availableAt). */
+            /** @description Transaction summary (type, status, saleType, availableAt). */
             transaction?: components["schemas"]["TransactionSection"] | null;
             /** @description Area breakdown: headline displayed surface plus indoor, outdoor, annexes and land sub-sections. */
             area?: components["schemas"]["AreaSection"] | null;
@@ -5658,7 +5658,7 @@ export interface components {
              */
             saleType?: "STANDARD" | "LIFE_ANNUITY" | null;
             /**
-             * @description ISO 8601 date from which the property is available. Most recent date reported across listings.
+             * @description ISO 8601 date from which the property is available. When its online listings state several, the latest one.
              * @example 2026-06-01
              * @example 2026-06-01
              */
@@ -8020,7 +8020,7 @@ export interface components {
                  */
                 storage?: boolean | null;
                 /**
-                 * @description Variant transaction status, present only when it differs from property.transactionStatus.
+                 * @description Variant transaction status, present only when it differs from property.transaction.status.
                  * @example SOLD
                  * @example SOLD
                  * @enum {string|null}
@@ -11223,7 +11223,7 @@ export interface operations {
                 /** @description The collection page number */
                 page?: number;
                 /**
-                 * @description Filter sources by name (partial match).
+                 * @description Filter sources by name: partial match, ignoring case.
                  * @example realty
                  */
                 name?: string;
