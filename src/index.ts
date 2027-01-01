@@ -457,11 +457,6 @@ export class StreamEstate {
     apiUsage: (options: Query<"getApiUsage"> = {}): Promise<Schemas["ApiUsage"]> =>
       this.get("/account/api-usage", options),
   };
-
-  readonly analytics = {
-    /** GET /analytics/listings */
-    listings: (options: Query<"getListingAnalytics"> = {}): Promise<unknown> => this.get("/analytics/listings", options),
-  };
 }
 
 export default StreamEstate;
