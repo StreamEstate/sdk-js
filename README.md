@@ -90,7 +90,6 @@ client.eventDestinations.list() / .get(id) / .create(destination) / .delete(id)
 client.eventNotifications.list() / .get(id)
 client.favorites.list() / .create(favorite) / .delete(id)
 client.account.apiUsage(options)
-client.analytics.listings(options)
 ```
 
 Errors are thrown as `StreamEstateError` with `status`, `title`, `detail`, `violations` and `requestId`
