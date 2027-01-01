@@ -48,6 +48,7 @@ jobs:
         run: npm ci --ignore-scripts
 
       # prepack compile le paquet avant l'envoi ; étiquette `latest`, celle de `npm install @streamestate/sdk`.
+      # `--tag` est obligatoire : npm refuse une version bêta sans étiquette explicite.
       # Pas d'autre étiquette : la publication de confiance n'autorise ici que `npm publish`.
       - if: steps.check.outputs.publish == 'true'
-        run: npm publish
+        run: npm publish --tag latest
